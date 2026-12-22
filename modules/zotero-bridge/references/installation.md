@@ -7,6 +7,9 @@
 - **Zotero 7 ou plus récent** (testé avec Zotero 9), ouvert au moins une fois : https://www.zotero.org/download/
 - **Python 3.9 ou plus récent** : `python3 --version` (Windows : `py --version`).
 - Un dossier stable pour les fichiers liés : `{{ZOTERO_FICHIERS}}`. Le créer s'il n'existe pas, après accord.
+<!-- si:windows -->
+- Sous Windows, adapter les commandes ci-dessous à PowerShell comme indiqué au début de `SKILL.md`. Le plugin n'a pas encore été testé sous Windows.
+<!-- fin:windows -->
 
 ## 2. Créer le token local
 

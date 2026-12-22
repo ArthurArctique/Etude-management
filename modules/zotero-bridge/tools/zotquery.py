@@ -14,17 +14,23 @@ Commandes :
   search <termes...>       recherche (titre, auteurs, résumé, tags, collections)
   path <clé|bout de titre> chemin(s) absolu(s) du/des PDF d'une référence
   collections              liste des collections et nb d'items
+  pages <PDF> [texte]      pages du PDF, ou seulement celles qui contiennent ce texte
+  page <PDF> <N> [zone]    image PNG de la page N ; zone = gauche,haut,droite,bas en %
+                           <PDF> : clé d'élément, clé de pièce jointe ou chemin du fichier
 Options : --json · --pdf-only · --limit N · --all
 """
 import argparse
 import json
 import os
+import re
 import shutil
 import sqlite3
 import sys
 import tempfile
 import time
 from pathlib import Path
+
+FULL_PAGE = "0,0,100,100"
 
 # --------------------------------------------------------------------------- #
 # Détection des chemins (multi-plateforme : macOS / Windows / Linux)
@@ -222,11 +228,100 @@ def searchable(rec):
 
 
 # --------------------------------------------------------------------------- #
+# Pages d'un PDF : texte et image
+# --------------------------------------------------------------------------- #
+def find_pdf(target, zdir, base):
+    """Chemin du PDF désigné par une clé Zotero (élément ou pièce jointe) ou par son chemin."""
+    if target.lower().endswith(".pdf"):
+        paths = [str(Path(target).expanduser())]
+    else:
+        con, tmp = open_db(zdir)
+        try:
+            rows = con.execute(
+                "SELECT att.key AS key, ia.path AS path FROM itemAttachments ia "
+                "JOIN items att ON att.itemID = ia.itemID "
+                "LEFT JOIN items parent ON parent.itemID = ia.parentItemID "
+                "WHERE ia.contentType = 'application/pdf' AND ? IN (att.key, parent.key) "
+                "AND ia.itemID NOT IN (SELECT itemID FROM deletedItems) "
+                "ORDER BY ia.itemID", (target.upper(),)).fetchall()
+        finally:
+            con.close()
+            shutil.rmtree(tmp, ignore_errors=True)
+        paths = [resolve(r["path"], r["key"], zdir, base) for r in rows]
+        if not paths:
+            sys.exit(f"[zotquery] aucun PDF pour la clé « {target} ».")
+    for p in paths:
+        if p and Path(p).is_file():
+            return p
+    sys.exit(f"[zotquery] PDF absent de cet ordinateur : {paths[0]}")
+
+
+def open_pdf(path):
+    try:
+        import PIL.Image  # noqa: F401  (utilisé par pypdfium2 pour créer l'image)
+        import pypdfium2
+    except ImportError:
+        python = "python.exe" if os.name == "nt" else "bin/python3"
+        codex = sorted(Path.home().glob(f".cache/codex-runtimes/*/dependencies/python/{python}"))
+        sys.exit("[zotquery] ce Python n'a pas les modules pypdfium2 et pillow.\n           -> "
+                 + (f"relance la même commande avec le Python de Codex : {codex[0]}" if codex
+                    else "installe-les : python3 -m pip install pypdfium2 pillow"))
+    try:
+        return pypdfium2.PdfDocument(path)
+    except Exception as exc:
+        sys.exit(f"[zotquery] PDF illisible ({exc}) : {path}\n           -> s'il est seulement "
+                 "en ligne (iCloud, OneDrive…), l'ouvrir une fois puis recommencer.")
+
+
+def print_pages(pdf, path, words, limit):
+    print(f"{Path(path).name} : {len(pdf)} pages")
+    shown = 0
+    for number in range(1, len(pdf) + 1):
+        text = " ".join(pdf[number - 1].get_textpage().get_text_range().split())
+        at = text.lower().find(words.lower())
+        if at < 0:
+            continue
+        shown += 1
+        if shown > limit:
+            print(f"... (limite de {limit} pages, voir --limit)")
+            break
+        print(f"p. {number} : {text[max(0, at - 30):at + 110] or '(pas de texte : page en image)'}")
+    if not shown:
+        print("Texte absent du PDF. Les mots d'une figure peuvent manquer : regarder les pages avec « page ».")
+
+
+def save_page(pdf, path, name, number, zone):
+    try:
+        left, top, right, bottom = (float(v) / 100 for v in zone.split(","))
+        if not (0 <= left < right <= 1 and 0 <= top < bottom <= 1):
+            raise ValueError
+    except ValueError:
+        sys.exit("[zotquery] zone attendue : gauche,haut,droite,bas en %, par exemple 0,50,100,100.")
+    if not number.isdecimal() or not 1 <= int(number) <= len(pdf):
+        sys.exit(f"[zotquery] page {number} absente : le document a {len(pdf)} pages.")
+    page = pdf[int(number) - 1]
+    width, height = page.get_size()
+    # 1540 px : assez pour lire une diapositive, sans dépasser ce que les modèles regardent.
+    scale = 1540 / max(width * (right - left), height * (bottom - top))
+    image = page.render(scale=min(scale, 8)).to_pil()
+    image = image.crop((round(left * image.width), round(top * image.height),
+                        round(right * image.width), round(bottom * image.height)))
+    out = Path(tempfile.gettempdir()) / "zotero-pages"
+    out.mkdir(exist_ok=True)
+    # Nom sans accent ni apostrophe (facile à recopier), différent pour chaque zone.
+    name = f"{name}-p{number}-{'' if zone == FULL_PAGE else zone}"
+    png = out / (re.sub(r"[^A-Za-z0-9.]+", "-", name).strip("-") + ".png")
+    image.save(png)
+    print(f"{Path(path).name}, page {number} sur {len(pdf)} ({image.width}x{image.height})")
+    print(f"Image à ouvrir : {png}")
+
+
+# --------------------------------------------------------------------------- #
 # Point d'entrée
 # --------------------------------------------------------------------------- #
 def main():
     ap = argparse.ArgumentParser(description="Accès lecture seule à Zotero")
-    ap.add_argument("command", choices=["list", "search", "path", "collections"])
+    ap.add_argument("command", choices=["list", "search", "path", "collections", "pages", "page"])
     ap.add_argument("terms", nargs="*")
     ap.add_argument("--json", action="store_true", help="sortie JSON")
     ap.add_argument("--pdf-only", action="store_true", help="n'affiche que les chemins PDF")
@@ -238,6 +333,22 @@ def main():
         ap.error("--limit doit être supérieur ou égal à 1")
 
     zdir, base = find_zotero_dir(), find_base_dir()
+
+    if args.command in ("pages", "page"):
+        if not args.terms or (args.command == "page" and len(args.terms) not in (2, 3)):
+            sys.exit("[zotquery] usage : pages <clé|chemin.pdf> [texte]  ou  page <clé|chemin.pdf> <N> [zone].")
+        target, rest = args.terms[0], args.terms[1:]
+        path = find_pdf(target, zdir, base)
+        pdf = open_pdf(path)
+        try:
+            if args.command == "pages":
+                print_pages(pdf, path, " ".join(rest), sys.maxsize if args.all else args.limit)
+            else:
+                save_page(pdf, path, Path(target).stem, rest[0], rest[1] if len(rest) == 2 else FULL_PAGE)
+        finally:
+            pdf.close()
+        return
+
     con, tmp = open_db(zdir)
     try:
         if args.command == "collections":
@@ -296,4 +407,6 @@ def main():
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):  # Windows : sa page de codes fait planter certains accents
+        stream.reconfigure(encoding="utf-8")
     main()

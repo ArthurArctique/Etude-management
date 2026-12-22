@@ -48,5 +48,5 @@ Obsidian lit et affiche un dossier de fichiers Markdown, avec liens entre notes,
 ## Gabarits
 
 - `{{VARIABLE}}` : valeur de la configuration (`ESPACE`, `TRAVAIL`, `UNITE`, `INDEX`, `SKILL_DIR`…). Une variable manquante arrête le rendu avec la liste des manquantes.
-- `<!-- si:drapeau -->` … `<!-- fin:drapeau -->`, sur des lignes entières : bloc gardé si le drapeau est actif ; `si:!drapeau` pour l'inverse. Drapeaux : le type d'espace, `obsidian`, `supports-zotero`, `moodle-bridge`, `notes-externes`, les noms des modules choisis et des agents.
+- `<!-- si:drapeau -->` … `<!-- fin:drapeau -->`, sur des lignes entières : bloc gardé si le drapeau est actif ; `si:!drapeau` pour l'inverse. Drapeaux : le type d'espace, `obsidian`, `supports-zotero`, `moodle-bridge`, `notes-externes`, les noms des modules choisis et des agents, et `windows`, actif tout seul sous Windows.
 - Les noms de fichiers et de dossiers des gabarits d'espace sont rendus aussi ; un fichier rendu vide n'est pas créé.

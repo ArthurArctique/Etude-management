@@ -199,14 +199,18 @@ def validate_args(command: str, args: Any, *, nested: bool = False) -> dict[str,
 def load_payload(raw: str | None) -> dict[str, Any]:
     if raw is None:
         return {}
+    hint = ""
     if raw == "-":
-        raw = sys.stdin.read()
+        raw = sys.stdin.read().lstrip("\ufeff")  # PowerShell ajoute une ou deux marques UTF-8 au début
+    elif os.name == "nt":
+        hint = (" PowerShell retire les guillemets d'un JSON passé en argument : l'envoyer par"
+                " l'entrée standard ('{…}' | … zot.py <commande> -).")
     try:
         value = json.loads(raw)
     except json.JSONDecodeError as exc:
         raise ClientError(
             "INVALID_JSON",
-            f"JSON invalide à la ligne {exc.lineno}, colonne {exc.colno} : {exc.msg}.",
+            f"JSON invalide à la ligne {exc.lineno}, colonne {exc.colno} : {exc.msg}.{hint}",
         ) from None
     return _object(value)
 
@@ -384,4 +388,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # Windows lit et écrit sinon dans sa page de codes : accents abîmés ou affichage qui plante.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
     raise SystemExit(main())

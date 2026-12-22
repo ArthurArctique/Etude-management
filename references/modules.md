@@ -16,7 +16,7 @@
 - **Premier usage** : `references/installation.md` du module. L'agent crée le token local (`~/.codex-zotero-bridge/token`, jamais affiché) et construit le plugin (`.xpi`) ; l'utilisateur l'installe lui-même depuis *Outils → Plugins* de Zotero, puis règle le répertoire de base des pièces jointes liées sur `ZOTERO_FICHIERS`.
 - **Ensuite** : recherche libre ; mutations préparées (`--prepare`) puis exécutées avec le même identifiant ; corbeille réversible seulement ; annotations lues seulement sur demande explicite.
 - Les noms techniques (`codex-zotero-bridge`, `/codex/execute`) datent du premier agent pour lequel le pont a été écrit ; ils sont communs à tous les agents et ne doivent pas être renommés.
-- Testé sous macOS ; Linux et Windows devraient fonctionner mais n'ont pas été testés.
+- Testé sous macOS. Sous Windows, le client hors ligne et les pages de PDF en image sont testés, pas encore le plugin. Linux devrait fonctionner mais n'a pas été testé.
 
 ## Apple Calendar (macOS uniquement)
 
