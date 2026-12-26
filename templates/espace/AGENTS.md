@@ -25,10 +25,10 @@ Ce fichier sert de routeur. Ne pas y recopier les informations susceptibles d'é
 <!-- fin:!obsidian -->
 <!-- si:zotero-bridge -->
 <!-- si:supports-zotero -->
-- Zotero est la bibliothèque des **supports de cours** : diaporamas et polycopiés, chapitres, livres et articles se rangent dans Zotero (skill `zotero-bridge`), **jamais dans `{{TRAVAIL}}/`**. Les dossiers de {{UNITES}} ne reçoivent que les sujets, énoncés, corrigés, données, scripts, projets et examens. Les PDF sont des fichiers liés rangés dans `{{ZOTERO_FICHIERS}}`. Zotero peut être plus large que cet espace, et une ressource ne porte pas forcément le nom du cours : chercher aussi par tags, acronymes et contenu.
+- Zotero est la bibliothèque des **supports de cours** : diaporamas et polycopiés, chapitres, livres et articles se rangent dans Zotero (skill `zotero-bridge`), **jamais dans `{{TRAVAIL}}/`**. Les dossiers de {{UNITES}} ne reçoivent que les sujets, énoncés, corrigés, données, scripts, projets et examens. Les PDF sont des fichiers liés rangés dans `{{ZOTERO_FICHIERS}}`, sauf si l'utilisateur choisit des fichiers stockés par Zotero (lecture sur iPhone ou iPad, 300 Mo gratuits). Zotero peut être plus large que cet espace, et une ressource ne porte pas forcément le nom du cours : chercher aussi par tags, acronymes et contenu.
 <!-- fin:supports-zotero -->
 <!-- si:!supports-zotero -->
-- Zotero est la bibliothèque des références (livres, articles, documents de référence), consultée et organisée avec le skill `zotero-bridge`. Les PDF sont des fichiers liés rangés dans `{{ZOTERO_FICHIERS}}`. Zotero peut être plus large que cet espace : chercher aussi par tags, acronymes et contenu.
+- Zotero est la bibliothèque des références (livres, articles, documents de référence), consultée et organisée avec le skill `zotero-bridge`. Les PDF sont des fichiers liés rangés dans `{{ZOTERO_FICHIERS}}`, sauf si l'utilisateur choisit des fichiers stockés par Zotero (lecture sur iPhone ou iPad, 300 Mo gratuits). Zotero peut être plus large que cet espace : chercher aussi par tags, acronymes et contenu.
 <!-- fin:!supports-zotero -->
 <!-- fin:zotero-bridge -->
 <!-- si:moodle-bridge -->

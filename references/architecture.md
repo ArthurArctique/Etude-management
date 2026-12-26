@@ -39,7 +39,7 @@ etude-management/                 ~/.claude/skills/                    ~/Etudes/
 
 ## Pourquoi Zotero
 
-Zotero est un gestionnaire de références libre. Il garde chaque document avec ses métadonnées (auteurs, date, type), ses collections, ses tags et ses annotations. Pour un agent, c'est un catalogue fiable : il cherche par code de cours, tag ou contenu, ouvre le PDF exact et cite la page, au lieu de répondre de mémoire. Le module `zotero-bridge` ajoute un plugin local à commandes fixes : pas de cloud, pas d'accès direct à la base, mutations préparées puis exécutées, aucune suppression définitive. Les PDF sont des fichiers liés rangés dans un dossier choisi à l'installation.
+Zotero est un gestionnaire de références libre. Il garde chaque document avec ses métadonnées (auteurs, date, type), ses collections, ses tags et ses annotations. Pour un agent, c'est un catalogue fiable : il cherche par code de cours, tag ou contenu, ouvre le PDF exact et cite la page, au lieu de répondre de mémoire. Le module `zotero-bridge` ajoute un plugin local à commandes fixes : pas de cloud, pas d'accès direct à la base, mutations préparées puis exécutées, aucune suppression définitive. Par défaut, les PDF sont des fichiers liés rangés dans un dossier choisi à l'installation ; ils peuvent aussi être stockés par Zotero, qui les synchronise alors lui-même, y compris sur iPhone.
 
 ## Pourquoi Obsidian
 
@@ -48,5 +48,5 @@ Obsidian lit et affiche un dossier de fichiers Markdown, avec liens entre notes,
 ## Gabarits
 
 - `{{VARIABLE}}` : valeur de la configuration (`ESPACE`, `TRAVAIL`, `UNITE`, `INDEX`, `SKILL_DIR`…). Une variable manquante arrête le rendu avec la liste des manquantes.
-- `<!-- si:drapeau -->` … `<!-- fin:drapeau -->`, sur des lignes entières : bloc gardé si le drapeau est actif ; `si:!drapeau` pour l'inverse. Drapeaux : le type d'espace, `obsidian`, `supports-zotero`, `moodle-bridge`, `notes-externes`, les noms des modules choisis et des agents.
+- `<!-- si:drapeau -->` … `<!-- fin:drapeau -->`, sur des lignes entières : bloc gardé si le drapeau est actif ; `si:!drapeau` pour l'inverse. Drapeaux : le type d'espace, `obsidian`, `supports-zotero`, `moodle-bridge`, `notes-externes`, les noms des modules choisis et des agents, et `windows`, actif tout seul sous Windows.
 - Les noms de fichiers et de dossiers des gabarits d'espace sont rendus aussi ; un fichier rendu vide n'est pas créé.

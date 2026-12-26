@@ -3,7 +3,7 @@
 
 var CodexZoteroBridge = {
 	NAME: "Zotero Bridge",
-	VERSION: "1.2.0",
+	VERSION: "1.3.0",
 	PROTOCOL: 1,
 	ENDPOINT: "/codex/execute",
 	TOKEN: null,
@@ -12,13 +12,15 @@ var CodexZoteroBridge = {
 	MAX_CACHED_REQUESTS: 500,
 	READ_COMMANDS: new Set([
 		"ping", "capabilities", "list_collections", "search_items", "get_items",
-		"get_annotations"
+		"get_annotations", "storage_status"
 	]),
 	WRITE_COMMANDS: new Set([
 		"ensure_collection", "create_collection", "rename_collection", "create_item", "file_items",
 		"add_tags", "remove_tags", "set_field", "add_note", "link_file",
-		"trash_items", "trash_collection", "batch"
+		"import_file", "convert_to_stored", "trash_items", "trash_collection", "batch"
 	]),
+	ATTACHMENT_MODES: ["linked", "stored"],
+	MAX_CONVERSIONS: 50,
 
 	BridgeError: class BridgeError extends Error {
 		constructor(code, message, details = null, status = 400) {
@@ -153,7 +155,9 @@ var CodexZoteroBridge = {
 				title: attachment.getField("title") || "",
 				contentType: attachment.attachmentContentType || "",
 				path: path || null,
-				exists: Boolean(path)
+				exists: Boolean(path),
+				linkMode: Zotero.Attachments.linkModeToName(attachment.attachmentLinkMode),
+				uploaded: attachment.isStoredFileAttachment() ? this.isUploaded(attachment) : null
 			});
 		}
 		return {
@@ -167,6 +171,27 @@ var CodexZoteroBridge = {
 			collections,
 			attachments
 		};
+	},
+
+	// Un fichier « à téléverser » n'existe encore que sur cet appareil.
+	isUploaded(attachment) {
+		let local = Zotero.Sync.Storage.Local;
+		return ![local.SYNC_STATE_TO_UPLOAD, local.SYNC_STATE_FORCE_UPLOAD]
+			.includes(attachment.attachmentSyncState);
+	},
+
+	// Les annotations externes sont relues dans le fichier : seules les autres sont en base.
+	ownAnnotationCount(attachment) {
+		return attachment.getAnnotations().filter(annotation => !annotation.annotationIsExternal).length;
+	},
+
+	linkedAttachment(key) {
+		let attachment = this.item(key);
+		if (!attachment.isAttachment() || !attachment.isLinkedFileAttachment()) {
+			throw this.error("NOT_A_LINKED_FILE",
+				"La clé ne désigne pas une pièce jointe liée à un fichier : " + key + ".", {key});
+		}
+		return attachment;
 	},
 
 	annotationPosition(annotation) {
@@ -241,6 +266,19 @@ var CodexZoteroBridge = {
 		return path;
 	},
 
+	// Lire un octet force le téléchargement d'un fichier resté dans le cloud, sans bloquer Zotero.
+	async ensureReadable(path) {
+		path = await this.validateFilePath(path);
+		try {
+			let {size} = await IOUtils.stat(path);
+			await IOUtils.read(path, {offset: Math.max(0, size - 1), maxBytes: 1});
+		} catch (error) {
+			throw this.error("FILE_UNREADABLE", "Fichier illisible ou non téléchargé : " + path + ".",
+				{path, cause: error.message || String(error)});
+		}
+		return path;
+	},
+
 	validateLimit(value, fallback, maximum) {
 		if (value === undefined || value === null) return fallback;
 		if (!Number.isInteger(value) || value < 1 || value > maximum) {
@@ -257,6 +295,7 @@ var CodexZoteroBridge = {
 		switch (command) {
 			case "ping":
 			case "capabilities":
+			case "storage_status":
 				if (Object.keys(args).length) {
 					throw this.error("INVALID_ARGS", command + " n'accepte aucun argument.");
 				}
@@ -322,6 +361,9 @@ var CodexZoteroBridge = {
 				if (args.creators !== undefined && !Array.isArray(args.creators)) {
 					throw this.error("INVALID_ARGS", "creators doit être une liste.");
 				}
+				if (args.attachmentMode !== undefined && !this.ATTACHMENT_MODES.includes(args.attachmentMode)) {
+					throw this.error("INVALID_ARGS", "attachmentMode doit valoir linked ou stored.");
+				}
 				for (let path of this.requireStringList(args.attachments || [], "attachments", true)) {
 					await this.validateFilePath(path);
 				}
@@ -357,13 +399,33 @@ var CodexZoteroBridge = {
 				this.requireStringList(args.tags || [], "tags", true);
 				break;
 			case "link_file":
+			case "import_file":
 				await this.validateFilePath(args.absPath);
+				if (args.title !== undefined) this.requireString(args.title, "title");
 				if (args.parentKey && args.collectionKey) {
 					throw this.error("INVALID_ARGS", "Utilise parentKey ou collectionKey, pas les deux.");
 				}
 				if (args.parentKey) this.item(args.parentKey);
 				if (args.collectionKey) this.collection(args.collectionKey);
 				break;
+			case "convert_to_stored": {
+				let keys = this.requireStringList(args.attachmentKeys, "attachmentKeys");
+				if (keys.length > this.MAX_CONVERSIONS) {
+					throw this.error("INVALID_ARGS",
+						"convert_to_stored accepte au maximum " + this.MAX_CONVERSIONS + " clés.");
+				}
+				if (new Set(keys.map(key => key.trim())).size !== keys.length) {
+					throw this.error("INVALID_ARGS", "attachmentKeys contient un doublon.");
+				}
+				for (let key of keys) {
+					let attachment = this.linkedAttachment(key);
+					if (!(await attachment.getFilePathAsync())) {
+						throw this.error("FILE_NOT_FOUND", "Fichier lié introuvable pour la pièce jointe "
+							+ key + ".", {key});
+					}
+				}
+				break;
+			}
 			case "trash_items":
 				this.requireStringList(args.itemKeys, "itemKeys").forEach(key => this.item(key));
 				break;
@@ -424,13 +486,94 @@ var CodexZoteroBridge = {
 		}
 	},
 
-	async linkOne(path, parentID, collectionID) {
-		path = await this.validateFilePath(path);
+	// « linked » pointe vers le fichier d'origine ; « stored » en copie un exemplaire dans Zotero.
+	async attachOne(path, {mode = "linked", parentID = null, collectionID = null, title = null} = {}) {
+		let stored = mode === "stored";
+		path = stored ? await this.ensureReadable(path) : await this.validateFilePath(path);
 		let options = {file: Zotero.File.pathToFile(path)};
 		if (parentID) options.parentItemID = parentID;
 		else if (collectionID) options.collections = [collectionID];
-		let attachment = await Zotero.Attachments.linkFromFile(options);
+		if (title) options.title = title;
+		let attachment;
+		if (stored) {
+			if (!parentID) options.libraryID = Zotero.Libraries.userLibraryID;
+			attachment = await Zotero.Attachments.importFromFile(options);
+		} else {
+			attachment = await Zotero.Attachments.linkFromFile(options);
+		}
 		return attachment.key;
+	},
+
+	// Zotero crée une nouvelle pièce jointe (nouvelle clé) et y déplace les annotations.
+	async convertOne(key) {
+		let attachment = this.linkedAttachment(key);
+		let previousPath = await attachment.getFilePathAsync();
+		let annotations = this.ownAnnotationCount(attachment);
+		let parent = attachment.parentID ? Zotero.Items.get(attachment.parentID) : null;
+		let converted = await Zotero.Attachments.convertLinkedFileToStoredFile(attachment, {move: false});
+		if (!converted) {
+			throw this.error("CONVERSION_FAILED", "Zotero n'a pas pu copier le fichier de la pièce jointe "
+				+ key + ".", {key, path: previousPath, annotations}, 409);
+		}
+		let result = {
+			previousKey: key,
+			key: converted.key,
+			parentKey: parent ? parent.key : null,
+			path: (await converted.getFilePathAsync()) || null,
+			previousPath,
+			annotations: this.ownAnnotationCount(converted)
+		};
+		if (!result.path || result.annotations !== annotations) {
+			throw this.error("CONVERSION_INCOMPLETE", "La pièce jointe " + key
+				+ " a été convertie, mais le fichier ou ses annotations ne correspondent pas.",
+				Object.assign({expectedAnnotations: annotations}, result), 409);
+		}
+		return result;
+	},
+
+	// Zotero remplace la synchronisation en attente à chaque changement : effacer l'ancienne pièce jointe,
+	// ou modifier l'item juste après un import, en retire l'envoi des fichiers. On le redemande donc.
+	requestFileSync() {
+		try {
+			let libraryID = Zotero.Libraries.userLibraryID;
+			Zotero.Sync.Runner.setSyncTimeout(3, false, {
+				libraries: [libraryID], fileLibraries: [libraryID], fullTextLibraries: [libraryID]
+			});
+		} catch (error) {
+			Zotero.logError(error);
+		}
+	},
+
+	async storageStatus() {
+		let libraryID = Zotero.Libraries.userLibraryID;
+		let local = Zotero.Sync.Storage.Local;
+		let stored = {count: 0, bytes: 0, uploaded: 0, pending: 0, notLocal: 0, trashed: 0};
+		let linked = {count: 0};
+		for (let item of await Zotero.Items.getAll(libraryID, false, true)) {
+			if (!item.isAttachment()) continue;
+			if (item.isLinkedFileAttachment()) {
+				if (!item.deleted) linked.count++;
+				continue;
+			}
+			if (!item.isStoredFileAttachment()) continue;
+			stored.count++;
+			if (item.deleted) stored.trashed++;
+			if (this.isUploaded(item)) stored.uploaded++;
+			else stored.pending++;
+			let path = await item.getFilePathAsync();
+			if (!path) stored.notLocal++;
+			else if (item.isEmbeddedImageAttachment()) stored.bytes += (await IOUtils.stat(path)).size;
+			else stored.bytes += await Zotero.Attachments.getTotalFileSize(item);
+		}
+		return {
+			fileSync: {
+				enabled: Boolean(local.getEnabledForLibrary(libraryID)),
+				mode: local.getModeForLibrary(libraryID) === "webdav" ? "webdav" : "zotero",
+				quotaReached: local.storageRemainingForLibrary.has(libraryID)
+			},
+			stored,
+			linked
+		};
 	},
 
 	capabilities() {
@@ -455,6 +598,8 @@ var CodexZoteroBridge = {
 					bridge: this.VERSION, protocol: this.PROTOCOL};
 			case "capabilities":
 				return this.capabilities();
+			case "storage_status":
+				return await this.storageStatus();
 			case "list_collections": {
 				let query = args.query ? args.query.toLocaleLowerCase() : null;
 				let limit = this.validateLimit(args.limit, 200, 500);
@@ -586,6 +731,10 @@ var CodexZoteroBridge = {
 			case "create_item": {
 				let item = null;
 				let attachmentKeys = [];
+				let attachmentMode = args.attachmentMode || "linked";
+				if (attachmentMode === "stored") {
+					for (let path of args.attachments || []) await this.ensureReadable(path);
+				}
 				try {
 					item = new Zotero.Item(args.itemType || "document");
 					item.libraryID = Zotero.Libraries.userLibraryID;
@@ -607,9 +756,9 @@ var CodexZoteroBridge = {
 					if (collectionKey) item.addToCollection(this.collection(collectionKey).id);
 					await item.saveTx();
 					for (let path of args.attachments || []) {
-						attachmentKeys.push(await this.linkOne(path, item.id, null));
+						attachmentKeys.push(await this.attachOne(path, {mode: attachmentMode, parentID: item.id}));
 					}
-					return {key: item.key, itemType: item.itemType, attachments: attachmentKeys};
+					return {key: item.key, itemType: item.itemType, attachments: attachmentKeys, attachmentMode};
 				} catch (error) {
 					if (item && item.key) {
 						throw this.error("PARTIAL_APPLY", "L'item a été créé mais l'opération n'est pas complète.", {
@@ -662,11 +811,35 @@ var CodexZoteroBridge = {
 				await note.saveTx();
 				return {key: note.key, parentKey: parent.key};
 			}
-			case "link_file": {
+			case "link_file":
+			case "import_file": {
+				let mode = command === "import_file" ? "stored" : "linked";
 				let parentID = args.parentKey ? this.item(args.parentKey).id : null;
 				let collectionID = !parentID && args.collectionKey
 					? this.collection(args.collectionKey).id : null;
-				return {key: await this.linkOne(args.absPath, parentID, collectionID)};
+				let title = args.title ? args.title.trim() : null;
+				return {
+					key: await this.attachOne(args.absPath, {mode, parentID, collectionID, title}),
+					attachmentMode: mode
+				};
+			}
+			case "convert_to_stored": {
+				// Tout est relu avant la première conversion : Zotero déplace les annotations avant le fichier.
+				let keys = args.attachmentKeys.map(key => key.trim());
+				for (let key of keys) {
+					await this.ensureReadable(await this.linkedAttachment(key).getFilePathAsync());
+				}
+				let converted = [];
+				for (let key of keys) {
+					try {
+						converted.push(await this.convertOne(key));
+					} catch (error) {
+						if (!converted.length) throw error;
+						throw this.error("PARTIAL_APPLY", "La conversion s'est arrêtée à la pièce jointe "
+							+ key + ".", {failedKey: key, converted, cause: this.errorObject(error)}, 409);
+					}
+				}
+				return {count: converted.length, converted, originalsKept: true};
 			}
 			case "trash_items": {
 				let items = args.itemKeys.map(key => this.item(key));
@@ -724,7 +897,7 @@ var CodexZoteroBridge = {
 			}
 			return await existing.promise;
 		}
-		let promise = this.handle(command, args || {});
+		let promise = this.handle(command, args || {}).finally(() => this.requestFileSync());
 		this.REQUESTS.set(requestId, {fingerprint, promise});
 		this.trimRequestCache();
 		return await promise;

@@ -27,7 +27,7 @@ Regrouper les questions en deux ou trois messages, avec une valeur par défaut p
    - **Dossier Markdown simple** (`Notes/`) s'il ne veut pas d'Obsidian.
    L'espace y crée `Dictionnaire.md` et `À approfondir.md`, entretenus par les agents.
 7. **Zotero.** Utilise-t-il Zotero, ou veut-il l'adopter ? Zotero garde les références et les PDF avec leurs métadonnées, collections et tags : l'agent y retrouve le document exact d'une question au lieu de répondre de mémoire. Si oui, module `zotero-bridge`, et deux questions :
-   - **Dossier des archives** (`zotero.fichiers`) : où ranger les PDF que l'agent ajoute à Zotero (fichiers liés, un sous-dossier par collection) ? Proposer `~/Documents/Zotero Fichiers`, ou un dossier synchronisé pour retrouver les PDF sur ses autres appareils.
+   - **Dossier des archives** (`zotero.fichiers`) : où ranger les PDF que l'agent ajoute à Zotero (fichiers liés, un sous-dossier par collection) ? Proposer `~/Documents/Zotero Fichiers`, ou un dossier synchronisé pour retrouver les PDF sur ses autres appareils. S'il veut lire ses PDF sur iPhone ou iPad, le prévenir que l'app Zotero n'y ouvre pas les fichiers liés : le pont peut utiliser des fichiers stockés par Zotero (300 Mo gratuits) ; noter ce choix dans l'`AGENTS.md` de l'espace.
    - **Supports de cours** (`zotero.supports`) : les diaporamas, polycopiés et articles vont-ils dans Zotero (oui par défaut) ou restent-ils dans les dossiers de travail ?
    L'installation du plugin se fait après, au premier usage, et c'est l'utilisateur qui l'installe dans Zotero.
 8. **Documents officiels.** A-t-il une maquette, un programme, un règlement ou un calendrier ? Ils iront dans `00_Cadre/Sources/` ; l'agent pourra ensuite en tirer les fiches du cadre.

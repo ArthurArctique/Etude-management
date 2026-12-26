@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -48,6 +49,53 @@ class ZotClientTests(unittest.TestCase):
                 with self.assertRaises(zot.ClientError) as caught:
                     zot.validate_args("rename_collection", payload)
                 self.assertEqual(caught.exception.code, "INVALID_ARGS")
+
+    def _assert_invalid(self, command, payloads):
+        for payload in payloads:
+            with self.subTest(command=command, payload=payload):
+                with self.assertRaises(zot.ClientError) as caught:
+                    zot.validate_args(command, payload)
+                self.assertEqual(caught.exception.code, "INVALID_ARGS")
+
+    def test_import_file_follows_the_link_file_rules(self):
+        self.assertIn("import_file", zot.MUTATING_COMMANDS)
+        zot.validate_args("import_file", {"absPath": "/tmp/cours.pdf", "parentKey": "ABCD1234", "title": "CM1"})
+        self._assert_invalid("import_file", [
+            {},
+            {"absPath": "cours.pdf"},
+            {"absPath": "/tmp/cours.pdf", "title": " "},
+            {"absPath": "/tmp/cours.pdf", "parentKey": "ABCD1234", "collectionKey": "EFGH5678"},
+        ])
+
+    def test_convert_to_stored_is_a_bounded_mutation(self):
+        self.assertIn("convert_to_stored", zot.MUTATING_COMMANDS)
+        zot.validate_args("convert_to_stored", {"attachmentKeys": [f"KEY{index}" for index in range(50)]})
+        self._assert_invalid("convert_to_stored", [
+            {},
+            {"attachmentKeys": []},
+            {"attachmentKeys": "ABCD1234"},
+            {"attachmentKeys": ["ABCD1234", " ABCD1234"]},
+            {"attachmentKeys": [f"KEY{index}" for index in range(51)]},
+        ])
+
+    def test_create_item_attachment_mode_is_an_enum(self):
+        for mode in ("linked", "stored"):
+            zot.validate_args("create_item", {"title": "CM1", "attachmentMode": mode})
+        self._assert_invalid("create_item", [
+            {"title": "CM1", "attachmentMode": "copy"},
+            {"title": "CM1", "attachmentMode": None},
+        ])
+
+    def test_storage_status_is_a_read_without_arguments(self):
+        self.assertIn("storage_status", zot.READ_ONLY_COMMANDS)
+        zot.validate_args("storage_status", {})
+        self._assert_invalid("storage_status", [{"verbose": True}])
+
+    def test_client_and_plugin_expose_the_same_commands(self):
+        source = (CLIENT.parent / "codex-zotero-bridge" / "bootstrap.js").read_text(encoding="utf-8")
+        for name, expected in (("READ_COMMANDS", zot.READ_ONLY_COMMANDS), ("WRITE_COMMANDS", zot.MUTATING_COMMANDS)):
+            block = re.search(name + r": new Set\(\[(.*?)\]\)", source, re.DOTALL).group(1)
+            self.assertEqual(set(re.findall(r'"(\w+)"', block)), expected)
 
     def test_annotations_schema_accepts_bounded_read(self):
         args = zot.validate_args(

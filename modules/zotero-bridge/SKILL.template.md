@@ -1,6 +1,6 @@
 ---
 name: zotero-bridge
-description: "Retrouver la source exacte (support, chapitre, article) avant de répondre sur le contenu d'un cours, d'une séance, d'un exercice ou d'un passage cité de l'espace « {{TITRE}} » : fichiers locaux d'abord, puis Zotero tant que le PDF n'est pas clairement identifié. Sert aussi à chercher, consulter et organiser prudemment la bibliothèque Zotero locale de l'utilisateur (références, collections, tags, notes, métadonnées, fichiers liés) et, seulement sur demande explicite, ses annotations et surlignages. Jamais d'écriture directe dans SQLite ni d'API cloud Zotero."
+description: "Retrouver la source exacte (support, chapitre, article) avant de répondre sur le contenu d'un cours, d'une séance, d'un exercice ou d'un passage cité de l'espace « {{TITRE}} » : fichiers locaux d'abord, puis Zotero tant que le PDF n'est pas clairement identifié. Sert aussi à chercher, consulter et organiser prudemment la bibliothèque Zotero locale de l'utilisateur (références, collections, tags, notes, métadonnées, fichiers liés ou stockés) et, seulement sur demande explicite, ses annotations et surlignages. Jamais d'écriture directe dans SQLite ni d'API cloud Zotero."
 ---
 <!-- Généré par Etude management ({{DATE}}). Pour le régénérer : python3 -I '{{DEPOT}}/scripts/etude.py' update -->
 
@@ -11,6 +11,22 @@ Pont local à commandes nommées entre l'agent et Zotero. Il n'expose aucune com
 Client canonique, toujours appelé par son chemin absolu :
 
 `{{SKILL_DIR}}/tools/zot.py`
+
+<!-- si:windows -->
+Les exemples de ce document sont écrits pour bash. Dans Git Bash, écrire seulement `py` au lieu de `python3`. Dans PowerShell, choisir d'abord Python, puis envoyer le JSON par l'entrée standard : en argument, PowerShell lui retire ses guillemets.
+
+```powershell
+$py = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+if (-not (Test-Path $py)) { $py = 'py' }
+$OutputEncoding = [Text.Encoding]::UTF8
+'{"query":"épissage","limit":20}' | & $py '{{SKILL_DIR}}\tools\zot.py' search_items -
+$env:ZOTERO_BASE_DIR = '{{ZOTERO_FICHIERS}}'; & $py '{{SKILL_DIR}}\tools\zotquery.py' search 'épissage'
+```
+
+- Le premier Python est fourni avec Codex : c'est le seul que son bac à sable peut lancer, et il sait transformer une page de PDF en image.
+- Sans la ligne `$OutputEncoding`, les accents du JSON deviennent des `?`.
+- Dans un texte entre apostrophes, doubler chaque apostrophe, droite ou courbe (`''`, `’’`).
+<!-- fin:windows -->
 
 Le token est lu localement dans `~/.codex-zotero-bridge/token` (nom historique, commun à tous les agents). Ne jamais l'afficher, le copier dans une commande ou un message, ni le journaliser.
 
@@ -62,14 +78,34 @@ ZOTERO_BASE_DIR='{{ZOTERO_FICHIERS}}' python3 '{{SKILL_DIR}}/tools/zotquery.py' 
 
 Pour une question sur un document, une transcription Markdown voisine peut servir d'aide, mais vérifier citations, tableaux, schémas, mise en page et passages ambigus dans le PDF.
 
+## Voir une figure, un tableau ou une formule
+
+Le texte extrait d'un PDF ne contient pas les figures. Regarder la page elle-même : directement si l'agent sait ouvrir une page de PDF, sinon en la transformant en image, puis en ouvrant cette image avec l'outil prévu (`view_image` sous Codex).
+
+```bash
+export ZOTERO_BASE_DIR='{{ZOTERO_FICHIERS}}'
+python3 '{{SKILL_DIR}}/tools/zotquery.py' pages ABCD1234 'épissage'         # pages dont le texte contient ce mot
+python3 '{{SKILL_DIR}}/tools/zotquery.py' page ABCD1234 12                  # page 12 en PNG
+python3 '{{SKILL_DIR}}/tools/zotquery.py' page ABCD1234 12 '0,50,100,100'   # la même, zoom sur la moitié basse
+```
+
+Quand Zotero est ouvert, donner le chemin du PDF renvoyé par `get_items` à la place de la clé : Zotero verrouille sa base, et la recherche par clé échoue alors. Ces commandes ne modifient rien et marchent aussi quand Zotero est fermé. Si un mot cherché est absent du texte, il peut être dans une figure : parcourir les pages plausibles en image.
+
 ## Ranger un document dans Zotero
 
-Les PDF ajoutés par le pont sont des **fichiers liés** : ils restent sur le disque, dans `{{ZOTERO_FICHIERS}}`, et Zotero pointe vers eux. Pour ajouter un support :
+Zotero peut garder un PDF de deux façons :
+
+- **fichier lié**, le réglage par défaut : le PDF reste sur le disque, dans `{{ZOTERO_FICHIERS}}`, et Zotero pointe vers lui ;
+- **fichier stocké** : Zotero garde sa propre copie et la synchronise lui-même avec les autres appareils. À préférer si l'utilisateur lit ses PDF sur iPhone ou iPad, où l'app Zotero n'ouvre pas les fichiers liés. Le stockage gratuit de Zotero est limité à 300 Mo.
+
+Suivre le choix noté dans l'`AGENTS.md` de l'espace. S'il n'y en a pas, garder les fichiers liés et ne pas mélanger les deux sans l'accord de l'utilisateur. Pour ajouter un support :
 
 1. lister les collections (`list_collections`) et choisir une collection **existante** dont le sujet correspond au contenu du document ;
-2. copier le PDF dans `{{ZOTERO_FICHIERS}}/<chemin de la collection>/`, sans écraser un fichier différent ;
-3. créer l'élément avec `create_item` et ce chemin absolu dans `attachments` (voir les mutations plus bas) ;
+2. fichier lié : copier le PDF dans `{{ZOTERO_FICHIERS}}/<chemin de la collection>/`, sans écraser un fichier différent ; fichier stocké : vérifier avec `storage_status` qu'il reste assez de place, sans copie préalable ;
+3. créer l'élément avec `create_item` et le chemin absolu du PDF dans `attachments`, plus `"attachmentMode":"stored"` pour un fichier stocké (voir les mutations plus bas) ;
 4. vérifier l'élément, puis l'indexer dans `{{INDEX}}` (section « Ressources associées ») avec sa clé d'élément, sa clé de pièce jointe et le chemin du PDF. Un import n'est terminé qu'une fois indexé.
+
+Pour passer des fichiers liés existants en fichiers stockés, à la demande de l'utilisateur : `storage_status`, sauvegarde de `~/Zotero/zotero.sqlite` pendant que Zotero est fermé, essai de `convert_to_stored` sur un seul document, puis le reste par petits groupes. Les annotations suivent et les fichiers d'origine restent en place, mais **chaque pièce jointe reçoit une nouvelle clé** : mettre à jour `{{INDEX}}` avec la correspondance renvoyée. La conversion n'est terminée que lorsque `storage_status` indique `pending: 0`.
 
 Règles de classement :
 
