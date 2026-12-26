@@ -235,6 +235,8 @@ def flags_for(config: dict[str, Any]) -> set[str]:
     flags.update(config.get("modules", {}))
     flags.update(config.get("modules_choisis", []))
     flags.update(config.get("agents", {}))
+    if os.name == "nt":
+        flags.add("windows")
     return flags
 
 

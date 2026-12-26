@@ -42,6 +42,23 @@ Example, after the user explicitly asks for his commented highlights:
 python3 '{{SKILL_DIR}}/tools/zot.py' get_annotations '{"itemKey":"ABCD1234","commentsOnly":true,"limit":100}'
 ```
 
+## PDF pages (`zotquery.py`)
+
+These two commands belong to the offline client, not to the plugin: they need neither Zotero
+nor the token, and never write to the library. `<PDF>` is an item key, an attachment key, or
+the path of a PDF. While Zotero is open, give the path: Zotero locks its database, so a lookup
+by key fails.
+
+- `pages <PDF> [text]` lists the pages with the start of their text, or only the pages that
+  contain `text`. Words drawn inside a figure are usually missing from the text layer.
+- `page <PDF> <N> [left,top,right,bottom]` saves page `N` as a PNG in the temporary folder
+  (`zotero-pages`) and prints its path. The optional zone is in percent of the page and
+  enlarges that part, for example `0,50,100,100` for the lower half.
+
+They need the Python modules `pypdfium2` and `pillow`, which the Python bundled with Codex
+already has. Otherwise the client prints what to run instead. A PDF kept online only (iCloud
+Drive, OneDrive) is downloaded by the system when it is opened.
+
 ## Collection and item mutations
 
 - `ensure_collection {path[]}` finds or creates each segment and returns the leaf key plus

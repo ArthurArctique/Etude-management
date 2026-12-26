@@ -12,6 +12,22 @@ Client canonique, toujours appelé par son chemin absolu :
 
 `{{SKILL_DIR}}/tools/zot.py`
 
+<!-- si:windows -->
+Les exemples de ce document sont écrits pour bash. Dans Git Bash, écrire seulement `py` au lieu de `python3`. Dans PowerShell, choisir d'abord Python, puis envoyer le JSON par l'entrée standard : en argument, PowerShell lui retire ses guillemets.
+
+```powershell
+$py = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+if (-not (Test-Path $py)) { $py = 'py' }
+$OutputEncoding = [Text.Encoding]::UTF8
+'{"query":"épissage","limit":20}' | & $py '{{SKILL_DIR}}\tools\zot.py' search_items -
+$env:ZOTERO_BASE_DIR = '{{ZOTERO_FICHIERS}}'; & $py '{{SKILL_DIR}}\tools\zotquery.py' search 'épissage'
+```
+
+- Le premier Python est fourni avec Codex : c'est le seul que son bac à sable peut lancer, et il sait transformer une page de PDF en image.
+- Sans la ligne `$OutputEncoding`, les accents du JSON deviennent des `?`.
+- Dans un texte entre apostrophes, doubler chaque apostrophe, droite ou courbe (`''`, `’’`).
+<!-- fin:windows -->
+
 Le token est lu localement dans `~/.codex-zotero-bridge/token` (nom historique, commun à tous les agents). Ne jamais l'afficher, le copier dans une commande ou un message, ni le journaliser.
 
 Ce skill ne marche que lorsque les commandes s'exécutent sur l'ordinateur où Zotero est ouvert. Dans un environnement isolé (chat web, machine distante, cloud), `127.0.0.1` n'est pas cet ordinateur : dire que Zotero n'est pas joignable d'ici plutôt que de conclure que Zotero est fermé.
@@ -61,6 +77,19 @@ ZOTERO_BASE_DIR='{{ZOTERO_FICHIERS}}' python3 '{{SKILL_DIR}}/tools/zotquery.py' 
 ```
 
 Pour une question sur un document, une transcription Markdown voisine peut servir d'aide, mais vérifier citations, tableaux, schémas, mise en page et passages ambigus dans le PDF.
+
+## Voir une figure, un tableau ou une formule
+
+Le texte extrait d'un PDF ne contient pas les figures. Regarder la page elle-même : directement si l'agent sait ouvrir une page de PDF, sinon en la transformant en image, puis en ouvrant cette image avec l'outil prévu (`view_image` sous Codex).
+
+```bash
+export ZOTERO_BASE_DIR='{{ZOTERO_FICHIERS}}'
+python3 '{{SKILL_DIR}}/tools/zotquery.py' pages ABCD1234 'épissage'         # pages dont le texte contient ce mot
+python3 '{{SKILL_DIR}}/tools/zotquery.py' page ABCD1234 12                  # page 12 en PNG
+python3 '{{SKILL_DIR}}/tools/zotquery.py' page ABCD1234 12 '0,50,100,100'   # la même, zoom sur la moitié basse
+```
+
+Quand Zotero est ouvert, donner le chemin du PDF renvoyé par `get_items` à la place de la clé : Zotero verrouille sa base, et la recherche par clé échoue alors. Ces commandes ne modifient rien et marchent aussi quand Zotero est fermé. Si un mot cherché est absent du texte, il peut être dans une figure : parcourir les pages plausibles en image.
 
 ## Ranger un document dans Zotero
 

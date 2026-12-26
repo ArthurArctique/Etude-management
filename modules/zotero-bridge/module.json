@@ -4,5 +4,5 @@
   "systemes": ["darwin", "linux", "win32"],
   "requis": ["ZOTERO_FICHIERS"],
   "exclure": ["tools/tests"],
-  "teste": "macOS avec Zotero 9 et 10 ; Linux et Windows non testés"
+  "teste": "macOS avec Zotero 9 et 10 ; Windows : client hors ligne et pages de PDF seulement, plugin non testé ; Linux non testé"
 }
