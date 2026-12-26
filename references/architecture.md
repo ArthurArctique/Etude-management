@@ -39,7 +39,7 @@ etude-management/                 ~/.claude/skills/                    ~/Etudes/
 
 ## Pourquoi Zotero
 
-Zotero est un gestionnaire de références libre. Il garde chaque document avec ses métadonnées (auteurs, date, type), ses collections, ses tags et ses annotations. Pour un agent, c'est un catalogue fiable : il cherche par code de cours, tag ou contenu, ouvre le PDF exact et cite la page, au lieu de répondre de mémoire. Le module `zotero-bridge` ajoute un plugin local à commandes fixes : pas de cloud, pas d'accès direct à la base, mutations préparées puis exécutées, aucune suppression définitive. Les PDF sont des fichiers liés rangés dans un dossier choisi à l'installation.
+Zotero est un gestionnaire de références libre. Il garde chaque document avec ses métadonnées (auteurs, date, type), ses collections, ses tags et ses annotations. Pour un agent, c'est un catalogue fiable : il cherche par code de cours, tag ou contenu, ouvre le PDF exact et cite la page, au lieu de répondre de mémoire. Le module `zotero-bridge` ajoute un plugin local à commandes fixes : pas de cloud, pas d'accès direct à la base, mutations préparées puis exécutées, aucune suppression définitive. Par défaut, les PDF sont des fichiers liés rangés dans un dossier choisi à l'installation ; ils peuvent aussi être stockés par Zotero, qui les synchronise alors lui-même, y compris sur iPhone.
 
 ## Pourquoi Obsidian
 

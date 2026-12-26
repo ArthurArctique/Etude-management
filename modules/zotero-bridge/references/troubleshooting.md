@@ -13,10 +13,22 @@ Use the structured error code before changing anything.
 | `INVALID_JSON`, `INVALID_ARGS`, `INVALID_ITEM`, `INVALID_FIELD`, `INVALID_PATH` | Request rejected before a write | Correct the payload and prepare a new UUID. |
 | `ITEM_NOT_FOUND`, `COLLECTION_NOT_FOUND`, `FILE_NOT_FOUND` | A resolved target is absent | Search again and show the user the corrected target before preparing a mutation. |
 | `COLLECTION_NAME_CONFLICT` | A sibling collection already has the requested name | Nothing was written. Show the user the conflicting path from `details`; choose another name or merge deliberately. |
+| `NOT_A_LINKED_FILE` | A `convert_to_stored` key is not a linked attachment, or is already stored | Nothing was converted. Use attachment keys with `linkMode: linked_file`, not parent item keys. |
+| `FILE_UNREADABLE` | The file exists but cannot be read, often because it is still in the cloud | Nothing was written. Download the file, then prepare a new UUID. |
+| `CONVERSION_FAILED` | Zotero could not copy the file | Stop. Check `details.annotations`: Zotero moves annotations before copying, so compare them with the backup if it is not 0. |
+| `CONVERSION_INCOMPLETE` | The file or annotation count differs after conversion | Stop. Compare the new attachment with the backup before converting anything else. |
 | `REQUEST_ID_REQUIRED` | A mutation was attempted without preparation | Run `--prepare`, show the plan when needed, then reuse its UUID. |
 | `REQUEST_ID_CONFLICT` | One UUID was reused for different arguments | Stop; never change a payload under an existing UUID. Prepare a new reviewed operation. |
 | `TIMEOUT`, `NETWORK_ERROR` | The response may have been lost | Treat mutation state as uncertain. Inspect Zotero, then replay only the identical payload and UUID if Zotero has not restarted. |
 | `PARTIAL_APPLY`, `PARTIAL_BATCH` | Some changes are known to exist | Read `details`; verify every returned key. Never resend the whole operation blindly. |
+
+## Stored files that do not upload
+
+`storage_status` shows `pending` above 0 until the next sync that includes files.
+
+- `fileSync.enabled` is `false`: file syncing is off, or Zotero has no account configured (*Settings → Sync*).
+- `quotaReached` is `true`: the storage is full. Tell the user; do not delete anything.
+- Otherwise the sync button in Zotero, or a restart, runs a complete sync.
 
 ## Canonical nomenclature
 
@@ -36,6 +48,8 @@ Environment overrides for the client: `CODEX_ZOTERO_BRIDGE_URL`, `CODEX_ZOTERO_B
 The XPI must contain no authentication token. Its source reads the token at runtime from the protected local file. Build only with `tools/build_codex_zotero_bridge.py`, which rejects token-like hexadecimal strings in packaged sources.
 
 Do not paste the token into shell commands, JSON payloads, chat messages, logs, source files, cloud folders, or the plugin package. If a token was ever exposed, rotate it (`provision_codex_zotero_bridge.py --rotate`) and restart Zotero.
+
+Zotero's debug output (`-ZoteroDebugText`, or *Help → Debug Output Logging*) records request bodies, **including the token**. Do not call the bridge while it is active, and never share such a log without rotating the token.
 
 ## Offline catalogue fallback
 

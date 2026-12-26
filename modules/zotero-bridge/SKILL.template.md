@@ -1,6 +1,6 @@
 ---
 name: zotero-bridge
-description: "Retrouver la source exacte (support, chapitre, article) avant de répondre sur le contenu d'un cours, d'une séance, d'un exercice ou d'un passage cité de l'espace « {{TITRE}} » : fichiers locaux d'abord, puis Zotero tant que le PDF n'est pas clairement identifié. Sert aussi à chercher, consulter et organiser prudemment la bibliothèque Zotero locale de l'utilisateur (références, collections, tags, notes, métadonnées, fichiers liés) et, seulement sur demande explicite, ses annotations et surlignages. Jamais d'écriture directe dans SQLite ni d'API cloud Zotero."
+description: "Retrouver la source exacte (support, chapitre, article) avant de répondre sur le contenu d'un cours, d'une séance, d'un exercice ou d'un passage cité de l'espace « {{TITRE}} » : fichiers locaux d'abord, puis Zotero tant que le PDF n'est pas clairement identifié. Sert aussi à chercher, consulter et organiser prudemment la bibliothèque Zotero locale de l'utilisateur (références, collections, tags, notes, métadonnées, fichiers liés ou stockés) et, seulement sur demande explicite, ses annotations et surlignages. Jamais d'écriture directe dans SQLite ni d'API cloud Zotero."
 ---
 <!-- Généré par Etude management ({{DATE}}). Pour le régénérer : python3 -I '{{DEPOT}}/scripts/etude.py' update -->
 
@@ -64,12 +64,19 @@ Pour une question sur un document, une transcription Markdown voisine peut servi
 
 ## Ranger un document dans Zotero
 
-Les PDF ajoutés par le pont sont des **fichiers liés** : ils restent sur le disque, dans `{{ZOTERO_FICHIERS}}`, et Zotero pointe vers eux. Pour ajouter un support :
+Zotero peut garder un PDF de deux façons :
+
+- **fichier lié**, le réglage par défaut : le PDF reste sur le disque, dans `{{ZOTERO_FICHIERS}}`, et Zotero pointe vers lui ;
+- **fichier stocké** : Zotero garde sa propre copie et la synchronise lui-même avec les autres appareils. À préférer si l'utilisateur lit ses PDF sur iPhone ou iPad, où l'app Zotero n'ouvre pas les fichiers liés. Le stockage gratuit de Zotero est limité à 300 Mo.
+
+Suivre le choix noté dans l'`AGENTS.md` de l'espace. S'il n'y en a pas, garder les fichiers liés et ne pas mélanger les deux sans l'accord de l'utilisateur. Pour ajouter un support :
 
 1. lister les collections (`list_collections`) et choisir une collection **existante** dont le sujet correspond au contenu du document ;
-2. copier le PDF dans `{{ZOTERO_FICHIERS}}/<chemin de la collection>/`, sans écraser un fichier différent ;
-3. créer l'élément avec `create_item` et ce chemin absolu dans `attachments` (voir les mutations plus bas) ;
+2. fichier lié : copier le PDF dans `{{ZOTERO_FICHIERS}}/<chemin de la collection>/`, sans écraser un fichier différent ; fichier stocké : vérifier avec `storage_status` qu'il reste assez de place, sans copie préalable ;
+3. créer l'élément avec `create_item` et le chemin absolu du PDF dans `attachments`, plus `"attachmentMode":"stored"` pour un fichier stocké (voir les mutations plus bas) ;
 4. vérifier l'élément, puis l'indexer dans `{{INDEX}}` (section « Ressources associées ») avec sa clé d'élément, sa clé de pièce jointe et le chemin du PDF. Un import n'est terminé qu'une fois indexé.
+
+Pour passer des fichiers liés existants en fichiers stockés, à la demande de l'utilisateur : `storage_status`, sauvegarde de `~/Zotero/zotero.sqlite` pendant que Zotero est fermé, essai de `convert_to_stored` sur un seul document, puis le reste par petits groupes. Les annotations suivent et les fichiers d'origine restent en place, mais **chaque pièce jointe reçoit une nouvelle clé** : mettre à jour `{{INDEX}}` avec la correspondance renvoyée. La conversion n'est terminée que lorsque `storage_status` indique `pending: 0`.
 
 Règles de classement :
 

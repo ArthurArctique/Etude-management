@@ -37,7 +37,7 @@ La confirmation d'une association n'autorise pas à modifier l'agenda. La colonn
 
 Identifiant : `<CODE>-<ACTIVITÉ><NN>` (par exemple `ABC-TP03`), ou `<CODE>-<MOT-CLÉ>` pour une ressource hors séance. Accès : chemin local vérifié ou lien web. Un dossier est une ressource à part entière.
 <!-- si:zotero-bridge -->
-Pour un élément Zotero, noter le lien `zotero://select/library/items/<CLÉ>`, la clé de la pièce jointe et le chemin du PDF dans `{{ZOTERO_FICHIERS}}`.
+Pour un élément Zotero, noter le lien `zotero://select/library/items/<CLÉ>`, la clé de la pièce jointe et le chemin du PDF : dans `{{ZOTERO_FICHIERS}}` pour un fichier lié, `~/Zotero/storage/<clé de la pièce jointe>/` pour un fichier stocké.
 <!-- fin:zotero-bridge -->
 
 <!-- si:apple-calendar -->

@@ -4,7 +4,7 @@
 
 ## 1. Prérequis
 
-- **Zotero 7 ou plus récent** (testé avec Zotero 9), ouvert au moins une fois : https://www.zotero.org/download/
+- **Zotero 7 ou plus récent** (testé avec Zotero 9 et 10), ouvert au moins une fois : https://www.zotero.org/download/
 - **Python 3.9 ou plus récent** : `python3 --version` (Windows : `py --version`).
 - Un dossier stable pour les fichiers liés : `{{ZOTERO_FICHIERS}}`. Le créer s'il n'existe pas, après accord.
 
@@ -35,9 +35,11 @@ Donner ces étapes à l'utilisateur, sans les automatiser :
 
 ## 5. Régler les fichiers liés (recommandé)
 
-Le pont ajoute les PDF comme **fichiers liés** : le fichier reste dans `{{ZOTERO_FICHIERS}}` et Zotero pointe vers lui. Pour que ces liens restent valables sur un autre ordinateur ou après un déplacement du dossier, l'utilisateur règle dans Zotero : *Réglages → Avancé → Fichiers et dossiers → Répertoire de base pour les pièces jointes liées* = `{{ZOTERO_FICHIERS}}`.
+Par défaut, le pont ajoute les PDF comme **fichiers liés** : le fichier reste dans `{{ZOTERO_FICHIERS}}` et Zotero pointe vers lui. Pour que ces liens restent valables sur un autre ordinateur ou après un déplacement du dossier, l'utilisateur règle dans Zotero : *Réglages → Avancé → Fichiers et dossiers → Répertoire de base pour les pièces jointes liées* = `{{ZOTERO_FICHIERS}}`.
 
 Si ce dossier est dans un service de synchronisation (iCloud Drive, OneDrive, Dropbox…), les PDF sont disponibles sur ses autres appareils ; la synchronisation des fichiers de Zotero n'est alors pas nécessaire pour eux.
+
+**Lecture sur iPhone ou iPad :** l'app Zotero n'y ouvre pas les fichiers liés. Si l'utilisateur veut y lire et annoter ses PDF, utiliser des **fichiers stockés** : Zotero en garde une copie et la synchronise lui-même, avec 300 Mo gratuits. Il lui faut un compte Zotero et la synchronisation des fichiers activée (*Réglages → Synchronisation*). Noter ce choix dans l'`AGENTS.md` de l'espace.
 
 ## 6. Vérifier
 

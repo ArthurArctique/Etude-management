@@ -60,7 +60,7 @@ Avec un agent, c'est ce qui fait la différence entre « je crois que le cours d
 - l'agent peut aussi ranger : créer un élément, ajouter des tags, classer dans une collection ; chaque modification est préparée, puis exécutée et vérifiée ;
 - jamais de suppression définitive, seulement la corbeille de Zotero ;
 - tes surlignages ne sont lus que si tu le demandes ;
-- les PDF ajoutés sont des fichiers liés, rangés dans un dossier d'archives que tu choisis (éventuellement synchronisé sur tes autres appareils).
+- les PDF ajoutés sont des fichiers liés, rangés dans un dossier d'archives que tu choisis (éventuellement synchronisé sur tes autres appareils), ou des fichiers stockés que Zotero synchronise lui-même, y compris sur iPhone.
 
 ## Pourquoi Obsidian
 

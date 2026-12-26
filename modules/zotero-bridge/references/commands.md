@@ -12,7 +12,15 @@ to read a reviewed payload from stdin. If a sandbox blocks the local connection,
 - `search_items {query, limit?, offset?}` searches Zotero title, creator, year, tags, and
   related indexed fields. It returns regular items with collection paths and attachments.
   The default limit is 20; the maximum is 100.
-- `get_items {itemKeys[]}` returns exact regular-item records plus a `missing` list.
+- `get_items {itemKeys[]}` returns exact regular-item records plus a `missing` list. Each
+  attachment gives its `path`, its `linkMode` (`linked_file`, `imported_file`,
+  `imported_url`…), and `uploaded`: `true` once a stored file is on the sync server, `false`
+  while it exists only on this computer, `null` for a linked file.
+- `storage_status {}` counts the files stored in Zotero: `count`, `bytes`, `uploaded`,
+  `pending` (still to upload), `notLocal` (not downloaded here, so absent from `bytes`), and
+  `trashed` (still counted in the quota until the trash is emptied). `fileSync` tells whether
+  file syncing is `enabled`, its `mode` (`zotero` or `webdav`), and `quotaReached` when the
+  last upload was refused for lack of space. `linked.count` counts linked files.
 - `get_annotations {itemKey, types?[], colors?[], commentsOnly?, includePosition?,
   limit?, offset?}` reads annotations belonging to one regular item or one attachment.
   `itemKey` may therefore be the parent bibliographic key returned by `search_items`, or
@@ -53,16 +61,29 @@ python3 '{{SKILL_DIR}}/tools/zot.py' get_annotations '{"itemKey":"ABCD1234","com
   - `date?`, `abstract?`, `extra?`, `tags?[]`
   - exactly one of `collectionKey?` or `collectionPath?[]`
   - `attachments?[]`: existing absolute file paths, never objects
+  - `attachmentMode?`: `linked` (default) or `stored`, applied to every attachment
 - `file_items {itemKeys[], collectionKey}` adds existing items to a collection without
   removing them from other collections.
 - `add_tags {itemKey, tags[]}` and `remove_tags {itemKey, tags[]}` preserve unrelated tags.
 - `set_field {itemKey, field, value}` sets or clears one Zotero field.
 - `add_note {parentKey, html, tags?[]}` creates a child note.
-- `link_file {absPath, parentKey? | collectionKey?}` creates a linked attachment; it never
-  copies, uploads, changes, or deletes the file.
+- `link_file {absPath, parentKey? | collectionKey?, title?}` creates a linked attachment; it
+  never copies, uploads, changes, or deletes the file.
+- `import_file {absPath, parentKey? | collectionKey?, title?}` creates a stored attachment:
+  Zotero copies the file into its own storage and syncs it. The original is not changed.
+- `convert_to_stored {attachmentKeys[]}` converts 1–50 linked attachments into stored ones.
+  Every key and file is checked first; one refusal converts nothing. Zotero creates a new
+  attachment with the same parent, tags, relations, and full-text index, moves its
+  annotations, and removes the old attachment record. The result lists `previousKey`, `key`,
+  `parentKey`, `path`, `previousPath`, and `annotations`. Original files are kept
+  (`originalsKept`). Files still in the cloud are downloaded first: use `--timeout 280`.
 - `trash_items {itemKeys[]}` and `trash_collection {collectionKey}` only move Zotero
   records to its reversible trash. Trashing a collection preserves its items.
 - `batch {ops:[{command,args},...]}` executes 1–50 non-batch mutations sequentially.
+
+After each mutation, the plugin asks Zotero for a sync that includes files, when automatic
+syncing is on. Without this, deleting the old attachment, or editing the item right after an
+import, would replace the pending sync with one that skips files.
 
 The plugin validates keys, argument shapes, item construction, and every attachment path
 before the first write when possible. Some multi-step Zotero operations still cannot be

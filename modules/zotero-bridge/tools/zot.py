@@ -39,6 +39,7 @@ READ_ONLY_COMMANDS = {
     "search_items",
     "get_items",
     "get_annotations",
+    "storage_status",
 }
 MUTATING_COMMANDS = {
     "ensure_collection",
@@ -51,11 +52,15 @@ MUTATING_COMMANDS = {
     "set_field",
     "add_note",
     "link_file",
+    "import_file",
+    "convert_to_stored",
     "trash_items",
     "trash_collection",
     "batch",
 }
 ALL_COMMANDS = READ_ONLY_COMMANDS | MUTATING_COMMANDS
+ATTACHMENT_MODES = ("linked", "stored")
+MAX_CONVERSIONS = 50
 
 
 class ClientError(Exception):
@@ -93,7 +98,7 @@ def validate_args(command: str, args: Any, *, nested: bool = False) -> dict[str,
         available = ", ".join(sorted(ALL_COMMANDS))
         raise ClientError("UNKNOWN_COMMAND", f"Commande inconnue « {command} ». Disponibles : {available}.")
 
-    if command in {"ping", "capabilities"}:
+    if command in {"ping", "capabilities", "storage_status"}:
         if args:
             raise ClientError("INVALID_ARGS", f"{command} n'accepte aucun argument.")
     elif command == "list_collections":
@@ -149,6 +154,8 @@ def validate_args(command: str, args: Any, *, nested: bool = False) -> dict[str,
             _string_list(args["tags"], "tags", allow_empty=True)
         if "creators" in args and not isinstance(args["creators"], list):
             raise ClientError("INVALID_ARGS", "creators doit être une liste.")
+        if "attachmentMode" in args and args["attachmentMode"] not in ATTACHMENT_MODES:
+            raise ClientError("INVALID_ARGS", "attachmentMode doit valoir linked ou stored.")
     elif command == "file_items":
         _string_list(args.get("itemKeys"), "itemKeys")
         _nonempty_string(args.get("collectionKey"), "collectionKey")
@@ -165,10 +172,18 @@ def validate_args(command: str, args: Any, *, nested: bool = False) -> dict[str,
         _nonempty_string(args.get("html"), "html")
         if "tags" in args:
             _string_list(args["tags"], "tags", allow_empty=True)
-    elif command == "link_file":
+    elif command == "convert_to_stored":
+        keys = _string_list(args.get("attachmentKeys"), "attachmentKeys")
+        if len(keys) > MAX_CONVERSIONS:
+            raise ClientError("INVALID_ARGS", f"convert_to_stored accepte au maximum {MAX_CONVERSIONS} clés.")
+        if len({key.strip() for key in keys}) != len(keys):
+            raise ClientError("INVALID_ARGS", "attachmentKeys contient un doublon.")
+    elif command in {"link_file", "import_file"}:
         path = Path(_nonempty_string(args.get("absPath"), "absPath"))
         if not path.is_absolute():
             raise ClientError("INVALID_ARGS", "absPath doit être un chemin absolu.")
+        if "title" in args:
+            _nonempty_string(args["title"], "title")
         if args.get("parentKey") and args.get("collectionKey"):
             raise ClientError("INVALID_ARGS", "Utilise parentKey ou collectionKey, pas les deux.")
     elif command == "trash_items":
