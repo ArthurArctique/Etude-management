@@ -1,6 +1,6 @@
 ---
 name: etude-management
-description: "Etude management : crée puis entretient un espace d'étude assisté par IA (cours universitaires, apprentissage en autonomie, recherche, formation, veille…) avec dossiers rangés, index des correspondances, notes Obsidian, bibliothèque Zotero et modules facultatifs (Zotero Bridge ; Apple Calendar et Apple Mail, macOS uniquement ; suivi des notes ; import ChatGPT ; Moodle Bridge en complément). Utiliser quand l'utilisateur veut créer ou réorganiser son espace d'étude, ajouter, mettre à jour ou retirer un module, vérifier son installation, ou demande comment fonctionne son environnement."
+description: "Etude management : crée puis entretient un espace d'étude assisté par IA (cours universitaires, apprentissage en autonomie, recherche, formation, veille…) avec dossiers rangés, index des correspondances, notes Obsidian, bibliothèque Zotero et modules facultatifs (Zotero Bridge ; Apple Calendar et Apple Mail, macOS uniquement ; suivi des notes ; import ChatGPT ; Moodle Bridge et le plugin Obsidian Open in Positron en complément). Utiliser quand l'utilisateur veut créer ou réorganiser son espace d'étude, séparer ses documents et son code, ajouter, mettre à jour ou retirer un module, vérifier son installation, ou demande comment fonctionne son environnement."
 ---
 
 # Etude management
@@ -37,8 +37,9 @@ Si un bac à sable empêche d'écrire dans le dossier de l'espace ou dans un dos
 5. **Autres agents.** Si plusieurs agents sont configurés, `link` relie aussi ce skill à leurs dossiers de skills.
 6. **Premier usage.** Pour chaque module installé, suivre la section « Premier usage » de son `SKILL.md` avec l'utilisateur : plugin Zotero (l'utilisateur l'installe lui-même dans Zotero), compilation et autorisation de la mini-app Calendrier, autorisation d'Automatisation pour Mail, structure du classeur de notes.
 7. **Moodle Bridge** (si choisi) : suivre la section dédiée de [references/modules.md](references/modules.md). C'est un projet séparé, avec son propre amorçage.
-8. **Vérification.** Relancer `status` (aucun problème attendu). Demander à l'utilisateur de recharger les skills ou d'ouvrir une nouvelle session dans l'espace. Vérifier que l'agent y lit bien `AGENTS.md` ; pour une version de Claude Code qui ne le chargerait pas, créer dans l'espace un `CLAUDE.md` contenant seulement la ligne `@AGENTS.md`.
-9. **Fin.** Résumer ce qui a été créé et installé, ce qui reste à faire, et donner trois ou quatre exemples de demandes adaptés à son domaine (voir le README du dépôt).
+8. **Open in Positron** (si dossiers jumeaux et Obsidian) : installer le plugin en suivant sa section de [references/modules.md](references/modules.md). C'est l'utilisateur qui l'active dans Obsidian.
+9. **Vérification.** Relancer `status` (aucun problème attendu). Demander à l'utilisateur de recharger les skills ou d'ouvrir une nouvelle session dans l'espace. Vérifier que l'agent y lit bien `AGENTS.md` ; pour une version de Claude Code qui ne le chargerait pas, créer dans l'espace un `CLAUDE.md` contenant seulement la ligne `@AGENTS.md`.
+10. **Fin.** Résumer ce qui a été créé et installé, ce qui reste à faire, et donner trois ou quatre exemples de demandes adaptés à son domaine (voir le README du dépôt).
 
 ## 2. Maintenance
 
@@ -46,6 +47,7 @@ Lire `problemes` et `suite` dans la sortie de `status`, puis selon la demande :
 
 - **Mettre à jour** après un `git pull` du dépôt : `update`. Un fichier de skill modifié à la main est conservé et signalé ; ne passer `--force` qu'avec l'accord de l'utilisateur, après lui avoir montré la différence.
 - **Ajouter un module** : définir d'abord les variables requises (`set CLE=VALEUR`), puis `install <module>`, puis `fragment <module>` pour obtenir les blocs à ajouter à l'`AGENTS.md` de l'espace (et les passages qu'ils remplacent). Montrer ces modifications et les appliquer après accord.
+- **Séparer documents et code**, ou mettre de côté les ressources des années passées, dans un espace qui existe déjà : [references/maintenance.md](references/maintenance.md), « Passer aux dossiers jumeaux ». C'est un déplacement de fichiers : plan, accord, sauvegarde, puis vérification.
 - **Changer un chemin ou une option** : `set CLE=VALEUR`, `set +drapeau` ou `set -drapeau`, puis `update`. Les fichiers déjà créés dans l'espace ne sont jamais réécrits : proposer les corrections à la main.
 - **Retirer un module**, déplacer l'espace, désinstaller, dépanner : [references/maintenance.md](references/maintenance.md).
 

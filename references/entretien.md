@@ -26,6 +26,8 @@ Regrouper les questions en deux ou trois messages, avec une valeur par défaut p
    - **Obsidian** (recommandé) : un vault dans l'espace (`Obsidian/`, par défaut) ou un vault existant ailleurs (chemin absolu). Obsidian lit de simples fichiers Markdown : les agents peuvent les lire et les compléter, et l'utilisateur garde une vue liée et consultable de ses notes, sans format propriétaire.
    - **Dossier Markdown simple** (`Notes/`) s'il ne veut pas d'Obsidian.
    L'espace y crée `Dictionnaire.md` et `À approfondir.md`, entretenus par les agents.
+   - **Documents et code séparés** (`dossiers_jumeaux`) : écrit-il des scripts pour ses cours (R, Python, notebooks) ? Si oui, recommander deux dossiers jumeaux : les sujets, corrigés et notes dans Obsidian, le code et les données dans `Code/`, au même chemin. Obsidian devient le point d'entrée, et le plugin Open in Positron y ajoute un bouton vers l'éditeur de code. Demander alors quel éditeur il utilise (Positron, VS Code, RStudio…). S'il ne code pas, ne pas en parler.
+   - **Ressources des années passées** (`anciennes_ressources`) : a-t-il récupéré des cours, des annales ou des TP d'anciens étudiants ? Proposer de les garder à part, dans `02_Anciennes_ressources/` : indexés pour l'agent, hors de sa vue.
 7. **Zotero.** Utilise-t-il Zotero, ou veut-il l'adopter ? Zotero garde les références et les PDF avec leurs métadonnées, collections et tags : l'agent y retrouve le document exact d'une question au lieu de répondre de mémoire. Si oui, module `zotero-bridge`, et deux questions :
    - **Dossier des archives** (`zotero.fichiers`) : où ranger les PDF que l'agent ajoute à Zotero (fichiers liés, un sous-dossier par collection) ? Proposer `~/Documents/Zotero Fichiers`, ou un dossier synchronisé pour retrouver les PDF sur ses autres appareils. S'il veut lire ses PDF sur iPhone ou iPad, le prévenir que l'app Zotero n'y ouvre pas les fichiers liés : le pont peut utiliser des fichiers stockés par Zotero (300 Mo gratuits) ; noter ce choix dans l'`AGENTS.md` de l'espace.
    - **Supports de cours** (`zotero.supports`) : les diaporamas, polycopiés et articles vont-ils dans Zotero (oui par défaut) ou restent-ils dans les dossiers de travail ?
@@ -61,6 +63,8 @@ Seul `espace` est obligatoire ; les autres clés prennent les valeurs par défau
   "unite": ["matière", "matières"],
   "activites": ["CM", "TD", "TP", "Projet"],
   "notes": {"chemin": "Obsidian", "obsidian": true},
+  "dossiers_jumeaux": false,
+  "anciennes_ressources": false,
   "zotero": {"fichiers": "~/Documents/Zotero Fichiers", "supports": true},
   "moodle": true,
   "modules": ["zotero-bridge", "apple-calendar", "suivi-notes"],
@@ -71,4 +75,6 @@ Seul `espace` est obligatoire ; les autres clés prennent les valeurs par défau
 - `agents` : liste de noms connus (`claude`, `codex`) ou objet `{"nom": "dossier de skills"}` pour un autre agent.
 - `notes.chemin` : relatif à l'espace, ou absolu pour un vault existant ailleurs.
 - `unite` : `[singulier, pluriel]`.
+- `dossiers_jumeaux: true` : le dossier de travail ne reçoit que le code et s'appelle `Code` par défaut ; retirer `dossiers.travail` de l'exemple, ou lui donner un autre nom.
+- `anciennes_ressources: true` : crée `02_Anciennes_ressources/`, renommable avec `dossiers.anciennes`.
 - `zotero.fichiers` est obligatoire avec `zotero-bridge`, `classeur` avec `suivi-notes`.

@@ -11,12 +11,20 @@ Ce fichier sert de routeur. Ne pas y recopier les informations susceptibles d'é
 
 - `{{CADRE}}/` donne la vision d'ensemble : programme, {{UNITES}}, calendrier, objectifs et documents sources (dans `{{CADRE}}/Sources/`). Commencer par `{{CADRE}}/README.md`, puis consulter `{{CADRE}}/Index-correspondances.md` pour relier acronymes, intitulés d'agenda, {{UNITES}} et ressources. `{{CADRE}}/Profil.md` réunit les informations personnelles confirmées par l'utilisateur.
 - `{{AFAIRE}}/` est le backlog des tâches volontairement reportées. Le consulter quand l'utilisateur demande de reprendre un sujet. Une tâche documentée n'autorise jamais son exécution automatique.
+<!-- si:dossiers-jumeaux -->
+- **Deux dossiers jumeaux, au même chemin.** `{{NOTES_REL}}/<CODE>/<ACTIVITÉ>/<ACTIVITÉ><NN>/` contient ce qui se lit : consigne, corrigé, diapositives, notes. `{{TRAVAIL}}/<CODE>/<ACTIVITÉ>/<ACTIVITÉ><NN>/` contient ce qui s'exécute : scripts, notebooks, données, sorties, dépôts Git ; c'est le dossier que l'utilisateur ouvre dans son éditeur de code. Quand il parle d'une séance (« je travaille sur le TP 8 »), **lire les deux** : la consigne d'un côté, son script et les données de l'autre. Un seul des deux existe quand la séance n'a que des documents, ou que du code. Aucun PDF, document de bureautique ni note dans `{{TRAVAIL}}/`, sauf une sortie de script ou un projet gardé entier ; aucun script ni jeu de données dans `{{NOTES_REL}}/`. Garder les deux noms de dossier identiques : le plugin Obsidian Open in Positron, s'il est installé, s'en sert pour son bouton.
+<!-- fin:dossiers-jumeaux -->
+<!-- si:!dossiers-jumeaux -->
 <!-- si:supports-zotero -->
 - `{{TRAVAIL}}/` contient les fichiers de travail classés par {{UNITE}}, avec au besoin des sous-dossiers {{ACTIVITES}}, `Ressources` et `_temp`. Les supports de cours n'y vont pas : voir Zotero.
 <!-- fin:supports-zotero -->
 <!-- si:!supports-zotero -->
 - `{{TRAVAIL}}/` contient les fichiers de travail classés par {{UNITE}}, avec au besoin des sous-dossiers {{ACTIVITES}}, `Ressources` et `_temp`.
 <!-- fin:!supports-zotero -->
+<!-- fin:!dossiers-jumeaux -->
+<!-- si:anciennes-ressources -->
+- `{{ANCIENNES}}/<CODE>/` contient ce que l'utilisateur a récupéré des années précédentes (dossiers partagés d'anciens étudiants, annales, anciens programmes). Il ne veut pas le voir au quotidien : ne rien en copier ailleurs, et ne pas créer de dossier de séance pour un contenu pas encore commencé, sauf s'il le demande ou quand la séance a lieu. L'agent peut y chercher de lui-même si cela aide à répondre, en disant que la source vient d'une autre année.
+<!-- fin:anciennes-ressources -->
 <!-- si:obsidian -->
 - `{{NOTES_REL}}/` est le vault Obsidian de l'utilisateur. Il peut être lu librement et sans confirmation lorsqu'il est pertinent. Ne modifier une note que si l'utilisateur le demande explicitement (exceptions : `Dictionnaire.md` et `À approfondir.md`, voir plus bas). Ne pas modifier le dossier `.obsidian/` sans demande explicite.
 <!-- fin:obsidian -->
@@ -25,7 +33,7 @@ Ce fichier sert de routeur. Ne pas y recopier les informations susceptibles d'é
 <!-- fin:!obsidian -->
 <!-- si:zotero-bridge -->
 <!-- si:supports-zotero -->
-- Zotero est la bibliothèque des **supports de cours** : diaporamas et polycopiés, chapitres, livres et articles se rangent dans Zotero (skill `zotero-bridge`), **jamais dans `{{TRAVAIL}}/`**. Les dossiers de {{UNITES}} ne reçoivent que les sujets, énoncés, corrigés, données, scripts, projets et examens. Les PDF sont des fichiers liés rangés dans `{{ZOTERO_FICHIERS}}`, sauf si l'utilisateur choisit des fichiers stockés par Zotero (lecture sur iPhone ou iPad, 300 Mo gratuits). Zotero peut être plus large que cet espace, et une ressource ne porte pas forcément le nom du cours : chercher aussi par tags, acronymes et contenu.
+- Zotero est la bibliothèque des **supports de cours** : diaporamas et polycopiés, chapitres, livres et articles se rangent dans Zotero (skill `zotero-bridge`), **jamais dans les dossiers de {{UNITES}}**, qui ne reçoivent que les sujets, énoncés, corrigés, données, scripts, projets et examens. Les PDF sont des fichiers liés rangés dans `{{ZOTERO_FICHIERS}}`, sauf si l'utilisateur choisit des fichiers stockés par Zotero (lecture sur iPhone ou iPad, 300 Mo gratuits). Zotero peut être plus large que cet espace, et une ressource ne porte pas forcément le nom du cours : chercher aussi par tags, acronymes et contenu.
 <!-- fin:supports-zotero -->
 <!-- si:!supports-zotero -->
 - Zotero est la bibliothèque des références (livres, articles, documents de référence), consultée et organisée avec le skill `zotero-bridge`. Les PDF sont des fichiers liés rangés dans `{{ZOTERO_FICHIERS}}`, sauf si l'utilisateur choisit des fichiers stockés par Zotero (lecture sur iPhone ou iPad, 300 Mo gratuits). Zotero peut être plus large que cet espace : chercher aussi par tags, acronymes et contenu.
@@ -43,7 +51,12 @@ Les documents officiels de `{{CADRE}}/Sources/` peuvent couvrir plusieurs année
 ## Démarche pour parler d'un cours ou d'un sujet
 
 - Identifier d'abord l'unité concernée (une des {{UNITES}} de l'espace) et ses acronymes dans `{{CADRE}}/`, puis consulter l'index pour les alias, tags et ressources déjà associés.
+<!-- si:dossiers-jumeaux -->
+- Consulter ensuite les deux dossiers jumeaux de la séance, puis les autres notes de `{{NOTES_REL}}`.
+<!-- fin:dossiers-jumeaux -->
+<!-- si:!dossiers-jumeaux -->
 - Consulter ensuite les fichiers pertinents de `{{TRAVAIL}}/` et les notes de `{{NOTES_REL}}`.
+<!-- fin:!dossiers-jumeaux -->
 <!-- si:zotero-bridge -->
 - Pour toute question sur le contenu d'un cours, d'une séance, d'un exercice ou d'un passage précis, retrouver la source visée avant de répondre : fichiers locaux d'abord, puis Zotero (skill `zotero-bridge`) si le document exact n'est pas clairement identifié. Une note proche, un fichier au titre ressemblant ou la connaissance générale du sujet ne comptent pas comme source retrouvée.
 <!-- fin:zotero-bridge -->
@@ -60,7 +73,12 @@ Les documents officiels de `{{CADRE}}/Sources/` peuvent couvrir plusieurs année
 Lorsque l'utilisateur présente un futur travail et joint ou désigne des fichiers sans demander d'action précise (par exemple « on va faire le TP 3 » ou « je t'ai transmis les fichiers »), traiter le message comme un **dépôt de contexte**, pas comme une demande de commencer le travail.
 
 1. Identifier l'unité, le type d'activité et son numéro à partir du message, des noms de fichiers et de l'index.
+<!-- si:dossiers-jumeaux -->
+2. Si le classement est non ambigu, répartir les fichiers entre les deux dossiers jumeaux : documents dans `{{NOTES_REL}}/<CODE>/<ACTIVITÉ>/<ACTIVITÉ><NN>/`, données et scripts dans `{{TRAVAIL}}/<CODE>/<ACTIVITÉ>/<ACTIVITÉ><NN>/`, activité parmi {{ACTIVITES}}, avec un numéro sur deux chiffres. Ne créer que le côté utile.
+<!-- fin:dossiers-jumeaux -->
+<!-- si:!dossiers-jumeaux -->
 2. Si le classement est non ambigu, créer la destination `{{TRAVAIL}}/<CODE>/<ACTIVITÉ>/<ACTIVITÉ><NN>/`, activité parmi {{ACTIVITES}}, avec un numéro sur deux chiffres (par exemple `{{ACTIVITE_EXEMPLE}}`).
+<!-- fin:!dossiers-jumeaux -->
 3. Copier les fichiers transmis dans cette destination sans déplacer ni modifier les originaux. Ce classement est autorisé par le dépôt explicite des fichiers.
 4. Indexer les fichiers classés dans l'index (voir « Organisation des fichiers »).
 5. Ne faire que les vérifications nécessaires au classement : existence, type, nom, taille, éventuellement empreinte.
@@ -96,18 +114,29 @@ Dans Codex, un skill s'appelle `$nom-du-skill` ; dans Claude Code, invoquer le s
 
 ## Organisation des fichiers
 
+<!-- si:dossiers-jumeaux -->
+- Ranger les nouveaux fichiers sous le code officiel s'il existe, dans `{{NOTES_REL}}/<CODE>/` pour un document et dans `{{TRAVAIL}}/<CODE>/` pour du code ou des données, au même chemin des deux côtés. Ne créer que les sous-dossiers réellement utiles.
+- Ne jamais garder deux exemplaires d'un même fichier dans les deux dossiers jumeaux : depuis une note, faire un lien. Dans l'index, donner les deux chemins quand ils existent : `documents … · code …`.
+<!-- fin:dossiers-jumeaux -->
+<!-- si:!dossiers-jumeaux -->
 - Ranger les nouveaux fichiers dans `{{TRAVAIL}}/<CODE>/` lorsqu'un code officiel existe, et ne créer que les sous-dossiers réellement utiles. Conserver le nom complet et les noms donnés par l'utilisateur dans le `README.md` de l'unité s'il existe.
+<!-- fin:!dossiers-jumeaux -->
 - Pour une activité numérotée, utiliser `<ACTIVITÉ>/<ACTIVITÉ><NN>` avec deux chiffres. Conserver les noms de fichiers transmis.
 <!-- si:supports-zotero -->
-- Ne jamais ranger un support de cours (diaporama, polycopié, chapitre, livre, article) dans `{{TRAVAIL}}/` : il va dans Zotero. Un dossier de séance de cours ne reçoit que ses fichiers d'accompagnement (scripts, données).
+- Ne jamais ranger un support de cours (diaporama, polycopié, chapitre, livre, article) dans les dossiers de {{UNITES}} : il va dans Zotero. Un dossier de séance de cours ne reçoit que ses fichiers d'accompagnement (scripts, données).
 <!-- fin:supports-zotero -->
 - Indexer chaque document ajouté dans `{{CADRE}}/Index-correspondances.md`, section « Ressources associées » : ajouter une ligne, ou compléter celle de l'activité, avec identifiant (`<CODE>-<ACTIVITÉ><NN>`), unité, type, intitulé, chemin local ou lien, indices de recherche, provenance et statut, puis mettre à jour `derniere_mise_a_jour`. Sont concernés les sujets, énoncés et corrections sous toutes leurs formes (PDF, scripts, notebooks, données, archives…). Les dossiers `Ressources/` sont indexés en entier. Pour les examens et projets, n'indexer que les sujets et corrections officiels avec leurs données ; jamais les copies, productions personnelles, fichiers temporaires ni résultats intermédiaires. Suivre les règles de maintenance de l'index et annoncer l'indexation dans le chat.
 <!-- si:zotero-bridge -->
 - **Un import Zotero n'est terminé qu'une fois indexé** : dans la même tâche, juste après la vérification de l'élément, ajouter sa ligne (clé d'élément, clé de pièce jointe, chemin du PDF vérifié) dans « Ressources associées », le mentionner dans le `README.md` de l'unité s'il existe, mettre à jour `derniere_mise_a_jour` et l'annoncer.
 - **Contrôle de rattrapage** : au début d'une tâche portant sur une unité, comparer ses éléments Zotero (recherche par code et par tag) aux lignes de « Ressources associées » ; indexer aussitôt ceux qui manquent et l'annoncer en une ligne. Ce contrôle est en lecture seule côté Zotero.
 <!-- fin:zotero-bridge -->
+<!-- si:dossiers-jumeaux -->
+- Placer notebooks, scripts, données, résultats intermédiaires et fichiers temporaires dans `{{TRAVAIL}}/<CODE>/`, dans le dossier de la séance.
+<!-- fin:dossiers-jumeaux -->
+<!-- si:!dossiers-jumeaux -->
 - Placer notebooks, scripts, données, résultats intermédiaires et fichiers temporaires dans l'unité concernée (`_temp/` pour le jetable).
 - Les notes restent parallèles : ne pas y dupliquer automatiquement les fichiers de l'espace.
+<!-- fin:!dossiers-jumeaux -->
 
 ## Règles de travail dans les notes
 

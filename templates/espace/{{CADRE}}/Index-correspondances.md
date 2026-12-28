@@ -9,6 +9,19 @@ Cet index aide les agents à relier les différentes façons de nommer un même 
 
 Les relations sont plusieurs-à-plusieurs : une séance peut pointer vers plusieurs ressources et une ressource peut servir à plusieurs {{UNITES}} ou séances.
 
+<!-- si:dossiers-jumeaux -->
+## Où chercher une séance
+
+Chaque séance a deux dossiers jumeaux, au même chemin. Pour « le TP 8 », lire les deux :
+
+| Côté | Chemin | Contenu |
+|---|---|---|
+| Documents | `{{NOTES_REL}}/<CODE>/<ACTIVITÉ>/<ACTIVITÉ>08/` | consigne, corrigé, diapositives, notes |
+| Code | `{{TRAVAIL}}/<CODE>/<ACTIVITÉ>/<ACTIVITÉ>08/` | scripts, notebooks, données, sorties |
+
+Un seul des deux existe quand la séance n'a que des documents, ou que du code. Dans « Ressources associées », `documents … · code …` donne les deux.
+
+<!-- fin:dossiers-jumeaux -->
 ## Statuts
 
 - `confirmée` : association donnée ou validée explicitement par l'utilisateur ;

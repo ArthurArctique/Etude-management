@@ -61,4 +61,31 @@ Réglages recommandés pour l'intégrer à l'espace (à proposer pendant son ins
 - `vault.dir` : un sous-dossier dédié (par exemple `Obsidian Moodle`), distinct du vault personnel, puisqu'il est réécrit à chaque passage ;
 - `skill install --config … --target claude|codex|both` pour remplacer son skill d'amorçage par le skill installé.
 
+Avec des dossiers jumeaux, régler `courses[].dest` sur le dossier de notes (`Obsidian/<CODE>`) et `courses[].search_root` sur `.`. Le pont y range tous les fichiers d'une séance ; l'agent déplace ensuite les données et les scripts vers le même chemin dans le dossier de code, et le pont les retrouve par leur empreinte au passage suivant. L'écrire dans `classify.rules` et dans l'`AGENTS.md` de l'espace.
+
 Ensuite : `set +moodle-bridge` si ce n'était pas déjà fait, `update`, et `fragment moodle-bridge` pour compléter l'`AGENTS.md` de l'espace.
+
+## Open in Positron (plugin Obsidian, projet séparé)
+
+[Open in Positron](https://github.com/ArthurArctique/open-in-positron) ajoute à l'explorateur d'Obsidian un bouton `</>` sur chaque dossier qui a un jumeau dans le dossier de code, et l'ouvre dans Positron ou dans un autre éditeur. À proposer avec l'option `dossiers-jumeaux`.
+
+- **Prérequis** : Obsidian sur ordinateur, et l'éditeur choisi. Testé sur macOS ; Windows et Linux prévus mais non testés.
+- **Installation**, avec l'accord de l'utilisateur (c'est une modification de `.obsidian/`) :
+
+  ```bash
+  mkdir -p '<notes>/.obsidian/plugins/open-in-positron' && cd '<notes>/.obsidian/plugins/open-in-positron'
+  for f in main.js manifest.json styles.css; do
+    curl -fsSLO "https://github.com/ArthurArctique/open-in-positron/releases/latest/download/$f"
+  done
+  ```
+
+  puis écrire `data.json` à côté, avec le dossier de code relatif au vault et le nom de l'éditeur :
+
+  ```json
+  {"codeRoot": "../Code", "app": "Positron"}
+  ```
+
+- **Activation** : l'utilisateur ouvre *Paramètres → Modules complémentaires*, autorise les modules complémentaires si ce n'est pas fait, recharge la liste et active « Open in Positron ». Un plugin est du code tiers : cette décision lui revient.
+- **Fichiers Word, diaporamas et classeurs** : Obsidian ne les montre que si *Fichiers & Liens → Détecter toutes les extensions de fichiers* est activé. Le proposer quand des sujets sont dans ces formats.
+- **Le bouton n'apparaît pas** : vérifier que les deux dossiers portent exactement le même nom, que le dossier de code contient au moins un fichier, et que le réglage « Dossier de code » affiche « Trouvé ».
+- `status` liste le plugin dans `externes` quand il est présent.
