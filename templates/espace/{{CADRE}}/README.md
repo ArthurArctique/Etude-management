@@ -6,7 +6,12 @@ Ce dossier donne aux agents la vision d'ensemble de l'espace : de quoi il s'agit
 
 - Domaine : {{DOMAINE}}
 - Nature : {{TYPE_LIBELLE}}
+<!-- si:dossiers-jumeaux -->
+- Découpage : un dossier par {{UNITE}}, avec au besoin les activités {{ACTIVITES}}, au même chemin dans `{{NOTES_REL}}/` (documents et notes) et dans `{{TRAVAIL}}/` (code et données).
+<!-- fin:dossiers-jumeaux -->
+<!-- si:!dossiers-jumeaux -->
 - Découpage : un dossier par {{UNITE}} dans `{{TRAVAIL}}/`, avec au besoin les activités {{ACTIVITES}}.
+<!-- fin:!dossiers-jumeaux -->
 
 À compléter avec l'utilisateur : objectif général, période couverte, établissement ou programme suivi, échéances importantes.
 

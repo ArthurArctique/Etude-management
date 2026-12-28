@@ -26,6 +26,24 @@ Le dépôt est un **skill**. La première fois, l'agent te pose quelques questio
 
 Les noms s'adaptent à ton domaine : `Matieres/` avec `CM`, `TD`, `TP` pour l'université, `Sujets/` pour un apprentissage en autonomie, `Projets/` pour la recherche, et tu peux tout renommer pendant l'entretien.
 
+## Si tu écris du code : deux dossiers jumeaux
+
+Quand tes cours mélangent des sujets à lire et des scripts à lancer (R, Python…), l'espace peut les séparer. Tout ce qui se lit va dans Obsidian, tout ce qui s'exécute va dans un dossier `Code/`, **au même chemin** :
+
+```text
+~/Etudes/Master de biologie/
+├── Obsidian/BST/TP/TP03/        sujet.pdf, corrigé.pdf, notes.md    ← tu lis ici
+├── Code/BST/TP/TP03/            tp3.R, mesures.csv                  ← tu codes ici
+└── 02_Anciennes_ressources/     drives et annales des années passées, hors de ta vue
+```
+
+- **Obsidian devient ton point d'entrée** : un dossier par matière, un dossier par TD ou TP, avec la consigne à côté de tes notes.
+- **L'agent lit les deux côtés.** « Je travaille sur le TP 3 de biostatistiques » : il sait où est le sujet et où est le script que tu es en train d'écrire.
+- **Un bouton relie les deux.** Le plugin Obsidian [Open in Positron](https://github.com/ArthurArctique/open-in-positron) ajoute un `</>` sur chaque dossier qui a du code : un clic l'ouvre dans Positron, VS Code ou un autre éditeur.
+- **Les ressources des années passées restent de côté.** Ce que tu as récupéré d'anciens étudiants n'encombre ni tes notes ni ton code. L'agent sait que ça existe, y cherche si cela aide à répondre, et te dit quand sa source vient d'une autre année.
+
+L'entretien te propose cette organisation. Un espace existant peut y passer après coup : demande « sépare mes documents et mon code ».
+
 ## Architecture
 
 Trois endroits, trois rôles :
@@ -80,6 +98,7 @@ Tous facultatifs : l'entretien te les propose un par un.
 | **Suivi des notes** | tous | lire ton classeur de notes (moyennes, coefficients, crédits) et le mettre à jour après un plan confirmé |
 | **Import ChatGPT** | tous | reprendre dans l'espace le contexte d'une conversation ChatGPT partagée |
 | [**Moodle Bridge**](https://github.com/ArthurArctique/Moodle-Bridge/tree/skill) | tous | projet séparé : synchroniser en lecture seule documents, devoirs, échéances et annonces de ton Moodle |
+| [**Open in Positron**](https://github.com/ArthurArctique/open-in-positron) | macOS ; Windows et Linux non testés | projet séparé, plugin Obsidian : un bouton pour ouvrir le code d'un TP depuis son dossier de notes |
 
 Apple Calendar et Apple Mail passent par les applications Calendrier et Mail de macOS : ils ne fonctionnent pas sous Windows ni Linux, et l'entretien ne les propose pas sur ces systèmes. Détails, prérequis et limites : [references/modules.md](references/modules.md).
 
@@ -129,6 +148,7 @@ Ouvre une session de ton agent dans le dossier de ton espace, puis parle-lui nor
 **Ranger**
 
 - « On va faire le TP 4 de biostatistiques, je t'ai mis le sujet et les données dans Téléchargements. » → classé dans `Matieres/BST/TP/TP04/`, indexé, puis l'agent te demande ce que tu veux faire.
+- « Je travaille sur le TP 8 de génomique, pourquoi ma boucle ne marche pas ? » → l'agent ouvre le sujet et ton script, puis répond (dossiers jumeaux).
 - « Ajoute ce diaporama du CM 2 à Zotero. » → rangé dans la bonne collection, avec les tags du cours et de la séance, puis indexé.
 
 **Comprendre et réviser**
@@ -152,6 +172,7 @@ Ouvre une session de ton agent dans le dossier de ton espace, puis parle-lui nor
 
 **Entretenir**
 
+- « Sépare mes documents et mon code. » → plan de déplacement, sauvegarde, puis vérification fichier par fichier.
 - « Vérifie mon installation. » · « Ajoute le module Apple Mail. » · « J'ai mis à jour le dépôt, mets mes skills à jour. »
 
 ## Sécurité et confidentialité

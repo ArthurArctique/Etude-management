@@ -78,6 +78,9 @@ TYPES = {
     },
 }
 
+OLD_RESOURCES = "02_Anciennes_ressources"
+OBSIDIAN_PLUGIN = "open-in-positron"
+
 PLACEHOLDER = re.compile(r"\{\{([A-Z_]+)\}\}")
 CONDITION = re.compile(r"^[ \t]*<!-- (si|fin):(!?)([a-z0-9-]+) -->[ \t]*$")
 INLINE_CONDITION = re.compile(r"<!-- (si|fin):")
@@ -251,7 +254,10 @@ def build_config(answers: dict[str, Any]) -> dict[str, Any]:
         raise Failure(f"Type inconnu : {kind}.", types=sorted(TYPES))
     preset = TYPES[kind]
     espace = expand(answers["espace"])
-    folders = {"cadre": "00_Cadre", "a_faire": "01_A_faire", "travail": preset["travail"]}
+    # Dossiers jumeaux : documents dans les notes, code et données dans un dossier à part, au même chemin
+    twins = bool(answers.get("dossiers_jumeaux"))
+    folders = {"cadre": "00_Cadre", "a_faire": "01_A_faire", "anciennes": OLD_RESOURCES,
+               "travail": "Code" if twins else preset["travail"]}
     folders.update(answers.get("dossiers", {}))
     unite = answers.get("unite", preset["unite"])
     if isinstance(unite, str):
@@ -284,6 +290,10 @@ def build_config(answers: dict[str, Any]) -> dict[str, Any]:
         flags.add("obsidian")
     if answers.get("moodle"):
         flags.add("moodle-bridge")
+    if twins:
+        flags.add("dossiers-jumeaux")
+    if answers.get("anciennes_ressources"):
+        flags.add("anciennes-ressources")
     zotero = answers.get("zotero", {})
     if "zotero-bridge" in chosen and zotero.get("supports", True):
         flags.add("supports-zotero")
@@ -299,6 +309,7 @@ def build_config(answers: dict[str, Any]) -> dict[str, Any]:
         "LANGUE": answers.get("langue", "français"),
         "CADRE": folders["cadre"],
         "AFAIRE": folders["a_faire"],
+        "ANCIENNES": folders["anciennes"],
         "TRAVAIL": folders["travail"],
         "UNITE": unite[0],
         "UNITES": unite[1],
@@ -574,7 +585,8 @@ def cmd_set(args: argparse.Namespace) -> dict[str, Any]:
     return {"ok": True, "modifie": changes, "note": "Lancer « update » pour répercuter sur les modules installés."}
 
 
-FRAGMENT_FLAGS = {"obsidian", "supports-zotero", "moodle-bridge", "notes-externes", *TYPES}
+FRAGMENT_FLAGS = {"obsidian", "supports-zotero", "moodle-bridge", "notes-externes", "dossiers-jumeaux",
+                  "anciennes-ressources", *TYPES}
 
 
 def cmd_fragment(args: argparse.Namespace) -> dict[str, Any]:
@@ -582,30 +594,35 @@ def cmd_fragment(args: argparse.Namespace) -> dict[str, Any]:
     target = args.module
     if target not in FRAGMENT_FLAGS and target not in module_names():
         raise Failure(f"Ni module ni option : {target}.", modules=module_names(), options=sorted(FRAGMENT_FLAGS))
-    variables, flags = variables_for(config), flags_for(config)
+    # Une configuration plus ancienne n'a pas toutes les variables des options récentes
+    variables, flags = {"ANCIENNES": OLD_RESOURCES, **variables_for(config)}, flags_for(config)
     template = (TEMPLATE_DIR / "AGENTS.md").read_text(encoding="utf-8")
-    # Blocs « si:cible » de premier niveau à ajouter, et blocs « si:!cible » qu'ils remplacent.
+    # Blocs « si:cible » à ajouter, et blocs « si:!cible » qu'ils remplacent. Un bloc placé dans un autre ne compte que
+    # si cet autre est gardé avec la configuration actuelle.
     found: dict[bool, list[dict[str, Any]]] = {False: [], True: []}
+    around: list[bool] = []
     current: list[str] | None = None
     negated = False
     depth = 0
     for line in template.splitlines(keepends=True):
         match = CONDITION.match(line.rstrip("\r\n"))
-        if match and match.group(1) == "si":
-            if depth == 0 and match.group(3) == target:
-                current, negated, depth = [], bool(match.group(2)), 1
-                continue
-            depth += 1
-        elif match:
-            depth -= 1
-            if depth == 0 and current is not None:
-                active = flags - {target} if negated else flags | {target}
-                text, missing = render("".join(current), variables, active, "AGENTS.md")
-                found[negated].append({"texte": text.strip(), "variables_manquantes": sorted(missing)})
-                current = None
-                continue
+        opening = bool(match) and match.group(1) == "si"
         if current is not None:
-            current.append(line)
+            if match:
+                depth += 1 if opening else -1
+            if depth:
+                current.append(line)
+                continue
+            active = flags - {target} if negated else flags | {target}
+            text, missing = render("".join(current), variables, active, "AGENTS.md")
+            found[negated].append({"texte": text.strip(), "variables_manquantes": sorted(missing)})
+            current = None
+        elif opening and match.group(3) == target and all(around):
+            current, negated, depth = [], bool(match.group(2)), 1
+        elif opening:
+            around.append((match.group(3) in flags) != bool(match.group(2)))
+        elif match:
+            around.pop()
     return {"ok": True, "cible": target, "a_ajouter": found[False], "a_remplacer": found[True],
             "note": "Après accord : insérer chaque bloc « a_ajouter » dans la section correspondante de "
                     "l'AGENTS.md de l'espace, et retirer les passages « a_remplacer » qu'il remplace."}
@@ -640,6 +657,10 @@ def cmd_status(args: argparse.Namespace) -> dict[str, Any]:
     if config is None:
         status["suite"] = "Première installation : mener l'entretien (references/entretien.md), puis « init »."
         return status
+
+    plugin = Path(config["vars"].get("NOTES", "")) / ".obsidian" / "plugins" / OBSIDIAN_PLUGIN
+    if (plugin / "manifest.json").is_file():
+        externes[OBSIDIAN_PLUGIN] = [str(plugin)]
 
     problems = []
     espace = Path(config["vars"]["ESPACE"])

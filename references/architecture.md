@@ -28,6 +28,26 @@ etude-management/                 ~/.claude/skills/                    ~/Etudes/
 | Dossier de travail | Un dossier par unité, des sous-dossiers par activité numérotée (`TP/TP03/`) : sujets, données, scripts, rendus. |
 | Notes | Vault Obsidian ou dossier Markdown. `Dictionnaire.md` et `À approfondir.md` sont entretenus par les agents et annoncés dans le chat ; les autres notes ne se modifient que sur demande. |
 
+## Dossiers jumeaux (option `dossiers-jumeaux`)
+
+Pour qui écrit du code pendant ses études. Deux dossiers ont la même arborescence, et le côté se choisit d'après l'usage du fichier :
+
+| Côté | Dossier | Contenu |
+|---|---|---|
+| Documents | les notes (`Obsidian/<CODE>/TP/TP03/`) | sujet, corrigé en PDF, diapositives de TD, images, classeurs de groupes, notes |
+| Code | le dossier de travail (`Code/<CODE>/TP/TP03/`) | scripts, notebooks, données, sorties, paquets, archives, dépôts Git |
+
+- **Le chemin fait le lien.** Aucune table à tenir : « TP 3 de BST » donne les deux dossiers. L'agent lit les deux, le plugin Obsidian [Open in Positron](https://github.com/ArthurArctique/open-in-positron) en fait un bouton.
+- **Rien n'est en double.** Une note pointe vers un script par un lien ; un script lit ses données à côté de lui, avec des chemins relatifs.
+- **Un projet reste entier** du côté où il vit : un dépôt Git, un paquet, un rendu ou les sorties d'un script ne se découpent pas, même s'ils contiennent un PDF.
+- **Un côté peut manquer** : pas de dossier de code pour un TD sur papier.
+
+Sans cette option, tout reste ensemble dans le dossier de travail et les notes sont parallèles.
+
+## Anciennes ressources (option `anciennes-ressources`)
+
+`02_Anciennes_ressources/<CODE>/` reçoit ce qui vient des années précédentes : drives d'anciens étudiants, annales, anciens programmes. Règle : **l'agent sait, l'utilisateur ne voit pas**. Le contenu est indexé et l'agent peut s'en servir pour répondre, en citant l'année. Il n'en copie rien dans les notes ni dans le code, et ne crée pas de dossier de séance pour une matière pas encore commencée, tant que l'utilisateur ne le demande pas.
+
 ## Principes
 
 1. **Une source de vérité par information.** Le programme est dans `00_Cadre/`, les choix personnels dans `Profil.md`, les correspondances dans l'index, les supports dans Zotero. Les agents lisent ces fichiers plutôt que de se souvenir.
@@ -48,5 +68,5 @@ Obsidian lit et affiche un dossier de fichiers Markdown, avec liens entre notes,
 ## Gabarits
 
 - `{{VARIABLE}}` : valeur de la configuration (`ESPACE`, `TRAVAIL`, `UNITE`, `INDEX`, `SKILL_DIR`…). Une variable manquante arrête le rendu avec la liste des manquantes.
-- `<!-- si:drapeau -->` … `<!-- fin:drapeau -->`, sur des lignes entières : bloc gardé si le drapeau est actif ; `si:!drapeau` pour l'inverse. Drapeaux : le type d'espace, `obsidian`, `supports-zotero`, `moodle-bridge`, `notes-externes`, les noms des modules choisis et des agents, et `windows`, actif tout seul sous Windows.
+- `<!-- si:drapeau -->` … `<!-- fin:drapeau -->`, sur des lignes entières : bloc gardé si le drapeau est actif ; `si:!drapeau` pour l'inverse. Drapeaux : le type d'espace, `obsidian`, `supports-zotero`, `moodle-bridge`, `notes-externes`, `dossiers-jumeaux`, `anciennes-ressources`, les noms des modules choisis et des agents, et `windows`, actif tout seul sous Windows.
 - Les noms de fichiers et de dossiers des gabarits d'espace sont rendus aussi ; un fichier rendu vide n'est pas créé.
