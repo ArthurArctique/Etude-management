@@ -40,6 +40,7 @@ Quand tes cours mélangent des sujets à lire et des scripts à lancer (R, Pytho
 - **Obsidian devient ton point d'entrée** : un dossier par matière, un dossier par TD ou TP, avec la consigne à côté de tes notes.
 - **L'agent lit les deux côtés.** « Je travaille sur le TP 3 de biostatistiques » : il sait où est le sujet et où est le script que tu es en train d'écrire.
 - **Un bouton relie les deux.** Le plugin Obsidian [Open in Positron](https://github.com/ArthurArctique/open-in-positron) ajoute un `</>` sur chaque dossier qui a du code : un clic l'ouvre dans Positron, VS Code ou un autre éditeur.
+- **Moodle range des deux côtés.** Avec [Moodle Bridge](https://github.com/ArthurArctique/Moodle-Bridge) 1.4 ou plus récent, les nouveaux sujets arrivent dans Obsidian, les données et les scripts dans `Code/`.
 - **Les ressources des années passées restent de côté.** Ce que tu as récupéré d'anciens étudiants n'encombre ni tes notes ni ton code. L'agent sait que ça existe, y cherche si cela aide à répondre, et te dit quand sa source vient d'une autre année.
 
 L'entretien te propose cette organisation. Un espace existant peut y passer après coup : demande « sépare mes documents et mon code ».

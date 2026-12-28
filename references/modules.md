@@ -61,7 +61,13 @@ Réglages recommandés pour l'intégrer à l'espace (à proposer pendant son ins
 - `vault.dir` : un sous-dossier dédié (par exemple `Obsidian Moodle`), distinct du vault personnel, puisqu'il est réécrit à chaque passage ;
 - `skill install --config … --target claude|codex|both` pour remplacer son skill d'amorçage par le skill installé.
 
-Avec des dossiers jumeaux, régler `courses[].dest` sur le dossier de notes (`Obsidian/<CODE>`) et `courses[].search_root` sur `.`. Le pont y range tous les fichiers d'une séance ; l'agent déplace ensuite les données et les scripts vers le même chemin dans le dossier de code, et le pont les retrouve par leur empreinte au passage suivant. L'écrire dans `classify.rules` et dans l'`AGENTS.md` de l'espace.
+Avec des dossiers jumeaux, il faut Moodle Bridge 1.4 ou plus récent. Régler `courses[].dest` sur le dossier de notes (`Obsidian/<CODE>`), et `twin` sur les deux dossiers, relatifs à `env` :
+
+```json
+"twin": {"documents": "Obsidian", "code": "Code"}
+```
+
+Le pont range alors lui-même les documents d'une séance dans les notes, ses données et ses scripts dans le dossier de code, au même chemin. Il retrouve un fichier déplacé de l'un à l'autre et n'écrase jamais rien. Si plusieurs ordinateurs partagent l'espace, faire ce réglage sur chacun.
 
 Ensuite : `set +moodle-bridge` si ce n'était pas déjà fait, `update`, et `fragment moodle-bridge` pour compléter l'`AGENTS.md` de l'espace.
 

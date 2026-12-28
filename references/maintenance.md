@@ -48,7 +48,7 @@ Pour un espace qui existe déjà. L'installateur ne déplace rien : c'est l'agen
 4. **Vérification** : chaque empreinte de l'inventaire se retrouve à son nouvel emplacement. Retirer seulement les dossiers devenus vides.
 5. **Liens** : aperçu des modifications, puis écriture. Un PDF passé dans le vault se lie par un lien interne, avec sa page (`[p. 12](BST/TP/TP03/sujet.pdf#page=12)`) ; un script ou des données, par un lien `file://`.
 6. **Index et consignes** : corriger les chemins de l'index et vérifier que chacun existe ; `set +dossiers-jumeaux` et, au besoin, `set +anciennes-ressources ANCIENNES=02_Anciennes_ressources` ; appliquer à `AGENTS.md` les blocs donnés par `fragment dossiers-jumeaux` et `fragment anciennes-ressources`.
-7. **Moodle Bridge** : nouvelles destinations (voir [modules.md](modules.md)), sur chaque ordinateur qui partage l'espace, puis `sync` : aucun fichier ne doit passer en « supprimé localement ».
+7. **Moodle Bridge** (1.4 ou plus récent) : nouvelles destinations et réglage `twin` (voir [modules.md](modules.md)), sur chaque ordinateur qui partage l'espace, puis `sync` : aucun fichier ne doit passer en « supprimé localement ».
 8. **Open in Positron** : l'installer, puis vérifier qu'un bouton ouvre le bon dossier.
 
 ## Retirer un module
