@@ -49,7 +49,7 @@
 git clone --branch skill --single-branch https://github.com/ArthurArctique/Moodle-Bridge.git ~/.claude/skills/moodle-bridge
 ```
 
-(`~/.codex/skills/moodle-bridge` pour Codex.) Puis demander à l'agent d'installer Moodle Bridge : son skill guide l'installation. La connexion à Moodle reste entre les mains de l'utilisateur : il lance lui-même la commande de connexion dans son terminal, et ni mot de passe ni jeton ne passent par la conversation.
+(`~/.codex/skills/moodle-bridge` pour Codex.) Puis demander à l'agent d'installer Moodle Bridge : son skill guide l'installation. À l'étape de l'édition, choisir `main` sur tous les systèmes : c'est la seule à jour. La connexion à Moodle reste entre les mains de l'utilisateur : il lance lui-même la commande de connexion dans son terminal, et ni mot de passe ni jeton ne passent par la conversation.
 
 Réglages recommandés pour l'intégrer à l'espace (à proposer pendant son installation, voir sa section « Installer dans un espace de travail existant ») :
 
@@ -61,7 +61,7 @@ Réglages recommandés pour l'intégrer à l'espace (à proposer pendant son ins
 - `vault.dir` : un sous-dossier dédié (par exemple `Obsidian Moodle`), distinct du vault personnel, puisqu'il est réécrit à chaque passage ;
 - `skill install --config … --target claude|codex|both` pour remplacer son skill d'amorçage par le skill installé.
 
-Avec des dossiers jumeaux, il faut Moodle Bridge 1.4 ou plus récent. Régler `courses[].dest` sur le dossier de notes (`Obsidian/<CODE>`), et `twin` sur les deux dossiers, relatifs à `env` :
+Avec des dossiers jumeaux, il faut la version 1.4 ou plus récente (édition `main`). Régler `courses[].dest` sur le dossier de notes (`Obsidian/<CODE>`), et `twin` sur les deux dossiers, relatifs à `env` :
 
 ```json
 "twin": {"documents": "Obsidian", "code": "Code"}
