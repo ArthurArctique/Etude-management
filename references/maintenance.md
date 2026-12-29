@@ -39,7 +39,7 @@ Pour un espace qui existe déjà. L'installateur ne déplace rien : c'est l'agen
 
 1. **Inventaire.** Lister tous les fichiers du dossier de travail et des notes avec leur empreinte SHA-256. Relever ce qui pointe vers eux : liens des notes, index, `AGENTS.md`, configuration de Moodle Bridge, chemins lus par les scripts.
 2. **Plan**, fichier par fichier, montré à l'utilisateur :
-   - documents (PDF, Word, diaporamas, images, notes) vers le même chemin dans les notes ;
+   - documents (PDF, Word, diaporamas, images, enregistrements audio ou vidéo, notes) vers le même chemin dans les notes ;
    - scripts, données, sorties, archives et paquets : ils restent où ils sont, donc les chemins relatifs des scripts aussi ;
    - dépôts Git, paquets, rendus et dossiers de sorties : jamais découpés ;
    - ressources des années passées et matières pas encore commencées vers `02_Anciennes_ressources/<CODE>/` ;

@@ -16,7 +16,7 @@ Chaque séance a deux dossiers jumeaux, au même chemin. Pour « le TP 8 », lir
 
 | Côté | Chemin | Contenu |
 |---|---|---|
-| Documents | `{{NOTES_REL}}/<CODE>/<ACTIVITÉ>/<ACTIVITÉ>08/` | consigne, corrigé, diapositives, notes |
+| Documents | `{{NOTES_REL}}/<CODE>/<ACTIVITÉ>/<ACTIVITÉ>08/` | consigne, corrigé, diapositives, enregistrements audio ou vidéo, notes |
 | Code | `{{TRAVAIL}}/<CODE>/<ACTIVITÉ>/<ACTIVITÉ>08/` | scripts, notebooks, données, sorties |
 
 Un seul des deux existe quand la séance n'a que des documents, ou que du code. Dans « Ressources associées », `documents … · code …` donne les deux.

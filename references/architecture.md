@@ -34,7 +34,7 @@ Pour qui écrit du code pendant ses études. Deux dossiers ont la même arboresc
 
 | Côté | Dossier | Contenu |
 |---|---|---|
-| Documents | les notes (`Obsidian/<CODE>/TP/TP03/`) | sujet, corrigé en PDF, diapositives de TD, images, classeurs de groupes, notes |
+| Documents | les notes (`Obsidian/<CODE>/TP/TP03/`) | sujet, corrigé en PDF, diapositives de TD, images, enregistrements audio ou vidéo, classeurs de groupes, notes |
 | Code | le dossier de travail (`Code/<CODE>/TP/TP03/`) | scripts, notebooks, données, sorties, paquets, archives, dépôts Git |
 
 - **Le chemin fait le lien.** Aucune table à tenir : « TP 3 de BST » donne les deux dossiers. L'agent lit les deux, le plugin Obsidian [Open in Positron](https://github.com/ArthurArctique/open-in-positron) en fait un bouton.

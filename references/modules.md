@@ -67,7 +67,7 @@ Avec des dossiers jumeaux, il faut la version 1.4 ou plus récente (édition `ma
 "twin": {"documents": "Obsidian", "code": "Code"}
 ```
 
-Le pont range alors lui-même les documents d'une séance dans les notes, ses données et ses scripts dans le dossier de code, au même chemin. Il retrouve un fichier déplacé de l'un à l'autre et n'écrase jamais rien. Si plusieurs ordinateurs partagent l'espace, faire ce réglage sur chacun.
+Le pont range alors lui-même les documents et enregistrements audio d'une séance dans les notes, ses données et ses scripts dans le dossier de code, au même chemin. Les enregistrements audio ou vidéo d'un cours restent dans les notes (par exemple `CM/CM01/`), jamais dans Zotero. Il retrouve un fichier déplacé de l'un à l'autre et n'écrase jamais rien. Si plusieurs ordinateurs partagent l'espace, faire ce réglage sur chacun.
 
 Ensuite : `set +moodle-bridge` si ce n'était pas déjà fait, `update`, et `fragment moodle-bridge` pour compléter l'`AGENTS.md` de l'espace.
 
